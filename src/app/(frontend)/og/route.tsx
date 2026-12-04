@@ -22,8 +22,8 @@ export async function GET(request: Request): Promise<ImageResponse> {
     (
       <div
         style={{
-          background: 'oklch(17% 0 0)',
-          color: 'oklch(90% 0 0)',
+          background: '#0f0f0f',
+          color: '#dedede',
           display: 'flex',
           flexDirection: 'column',
           height: '100%',
@@ -47,7 +47,7 @@ export async function GET(request: Request): Promise<ImageResponse> {
               fontSize: 26,
             }}
           >
-            jamjam~$ cat {path}
+            {`jamjam~$ cat ${path}`}
           </div>
           <div
             style={{
@@ -61,7 +61,7 @@ export async function GET(request: Request): Promise<ImageResponse> {
           </div>
           <div
             style={{
-              color: 'oklch(60% 0 0)',
+              color: '#808080',
               fontFamily:
                 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace',
               fontSize: 24,
