@@ -54,6 +54,8 @@ function getEmailAdapter() {
     return nodemailerAdapter({
       defaultFromAddress: process.env.SMTP_FROM_ADDRESS ?? user,
       defaultFromName: process.env.SMTP_FROM_NAME ?? 'jamjam.dev',
+      // The startup check makes Payload init wait on SMTP and logs timeouts; send errors are still logged.
+      skipVerify: true,
       transportOptions: {
         host: process.env.SMTP_HOST ?? 'smtp.gmail.com',
         port,

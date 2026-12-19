@@ -55,7 +55,7 @@ export function BoardModal({ item, closeMode }: { item: BoardItem; closeMode: Cl
       if (slides.length < 2) return
       setIndex((i) => (i + delta + slides.length) % slides.length)
     },
-    [slides.length],
+    [slides.length, setIndex],
   )
 
   useEffect(() => {
@@ -85,7 +85,7 @@ export function BoardModal({ item, closeMode }: { item: BoardItem; closeMode: Cl
     } catch {
       setShareLabel('Share')
     }
-  }, [item.slug, item.title])
+  }, [item.slug, item.title, setShareLabel])
 
   return (
     <Dialog open onOpenChange={(next) => { if (!next) close() }}>
