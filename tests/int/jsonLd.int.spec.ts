@@ -42,13 +42,13 @@ describe('jsonLdForDoc', () => {
     const data = jsonLdForDoc({ kind: 'board', doc })
 
     expect(data['@type']).toBe('Photograph')
-    expect(data.url).toBe(`${getServerSideURL()}/board/harbour-dawn`)
+    expect(data.url).toBe(`${getServerSideURL()}/gallery/harbour-dawn`)
     expect(data.description).toBe('Shot on a walk.')
   })
 })
 
 describe('jsonLdForBoard', () => {
-  it('emits CollectionPage for /board', () => {
+  it('emits CollectionPage for /gallery', () => {
     const data = jsonLdForBoard({
       items: [
         {
@@ -62,7 +62,7 @@ describe('jsonLdForBoard', () => {
     })
 
     expect(data['@type']).toBe('CollectionPage')
-    expect(data.url).toBe(`${getServerSideURL()}/board`)
+    expect(data.url).toBe(`${getServerSideURL()}/gallery`)
     expect(Array.isArray(data.hasPart)).toBe(true)
   })
 })

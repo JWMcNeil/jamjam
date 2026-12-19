@@ -182,8 +182,8 @@ describe('generateMeta', () => {
 
     expect(image.url).toBe(`${getServerSideURL()}/media/harbour-og.webp`)
     expect(image.alt).toBe('Harbour')
-    expect(meta.openGraph?.url).toBe('/board/harbour-dawn')
-    expect(meta.alternates?.canonical).toBe('/board/harbour-dawn')
+    expect(meta.openGraph?.url).toBe('/gallery/harbour-dawn')
+    expect(meta.alternates?.canonical).toBe('/gallery/harbour-dawn')
     expect((meta.openGraph as { type?: string } | undefined)?.type).toBe('website')
   })
 
@@ -198,6 +198,6 @@ describe('generateMeta', () => {
     } as unknown as Partial<BoardItem>
 
     const meta = await generateMeta({ doc })
-    expect(meta.openGraph?.url).toBe('/board/poster')
+    expect(meta.openGraph?.url).toBe('/gallery/poster')
   })
 })
