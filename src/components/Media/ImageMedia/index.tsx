@@ -41,9 +41,7 @@ export const ImageMedia: React.FC<MediaProps> = (props) => {
       (typeof resource.filename === 'string' && /\.gif$/i.test(resource.filename)) ||
       Boolean(resource.url?.toLowerCase().endsWith('.gif'))
 
-    const minWidth = fill
-      ? 1400
-      : Math.min(Math.max((props.width ?? resource.width ?? 1400) * 2, 600), 1920)
+    const minWidth = fill ? 1400 : Math.min(Math.max((resource.width ?? 1400) * 2, 600), 1920)
 
     const picked = isGif
       ? {

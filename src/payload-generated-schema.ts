@@ -100,14 +100,31 @@ export const enum__projects_v_version_status = pgEnum('enum__projects_v_version_
   'draft',
   'published',
 ])
-export const enum_board_items_kind = pgEnum('enum_board_items_kind', ['photography', 'graphics'])
+export const enum_board_items_subjects = pgEnum('enum_board_items_subjects', [
+  'motorcycles',
+  'tractors',
+  'cars',
+  'other',
+])
+export const enum_board_items_kind = pgEnum('enum_board_items_kind', [
+  'photography',
+  'video',
+  'graphics',
+])
 export const enum_board_items_set_layout = pgEnum('enum_board_items_set_layout', [
   'carousel',
   'coverModal',
 ])
 export const enum_board_items_status = pgEnum('enum_board_items_status', ['draft', 'published'])
+export const enum__board_items_v_version_subjects = pgEnum('enum__board_items_v_version_subjects', [
+  'motorcycles',
+  'tractors',
+  'cars',
+  'other',
+])
 export const enum__board_items_v_version_kind = pgEnum('enum__board_items_v_version_kind', [
   'photography',
+  'video',
   'graphics',
 ])
 export const enum__board_items_v_version_set_layout = pgEnum(
@@ -115,6 +132,19 @@ export const enum__board_items_v_version_set_layout = pgEnum(
   ['carousel', 'coverModal'],
 )
 export const enum__board_items_v_version_status = pgEnum('enum__board_items_v_version_status', [
+  'draft',
+  'published',
+])
+export const enum_pages_rows_proof_slide_type = pgEnum('enum_pages_rows_proof_slide_type', [
+  'media',
+  'mux',
+])
+export const enum_pages_status = pgEnum('enum_pages_status', ['draft', 'published'])
+export const enum__pages_v_version_rows_proof_slide_type = pgEnum(
+  'enum__pages_v_version_rows_proof_slide_type',
+  ['media', 'mux'],
+)
+export const enum__pages_v_version_status = pgEnum('enum__pages_v_version_status', [
   'draft',
   'published',
 ])
@@ -472,6 +502,7 @@ export const enum_header_nav_items_link_type = pgEnum('enum_header_nav_items_lin
 ])
 export const enum_header_nav_items_link_site_page = pgEnum('enum_header_nav_items_link_site_page', [
   'home',
+  'whatIDo',
   'posts',
   'projects',
   'board',
@@ -530,6 +561,11 @@ export const users = pgTable(
     }),
     salt: varchar('salt'),
     hash: varchar('hash'),
+    resetPasswordRequestedAt: timestamp('reset_password_requested_at', {
+      mode: 'string',
+      withTimezone: true,
+      precision: 3,
+    }),
     loginAttempts: numeric('login_attempts', { mode: 'number' }).default(0),
     lockUntil: timestamp('lock_until', { mode: 'string', withTimezone: true, precision: 3 }),
   },
@@ -546,6 +582,7 @@ export const media = pgTable(
     id: serial('id').primaryKey(),
     alt: varchar('alt'),
     caption: jsonb('caption'),
+    _objectKey: varchar('_objectkey'),
     updatedAt: timestamp('updated_at', { mode: 'string', withTimezone: true, precision: 3 })
       .defaultNow()
       .notNull(),
@@ -1253,6 +1290,25 @@ export const _projects_v_rels = pgTable(
   ],
 )
 
+export const board_items_subjects = pgTable(
+  'board_items_subjects',
+  {
+    order: integer('order').notNull(),
+    parent: integer('parent_id').notNull(),
+    value: enum_board_items_subjects('value'),
+    id: serial('id').primaryKey(),
+  },
+  (columns) => [
+    index('board_items_subjects_order_idx').on(columns.order),
+    index('board_items_subjects_parent_idx').on(columns.parent),
+    foreignKey({
+      columns: [columns['parent']],
+      foreignColumns: [board_items.id],
+      name: 'board_items_subjects_parent_fk',
+    }).onDelete('cascade'),
+  ],
+)
+
 export const board_items_stills = pgTable(
   'board_items_stills',
   {
@@ -1279,8 +1335,12 @@ export const board_items = pgTable(
   'board_items',
   {
     id: serial('id').primaryKey(),
+    _order: varchar('_order'),
     title: varchar('title'),
     kind: enum_board_items_kind('kind'),
+    video: integer('video_id').references(() => mux_video.id, {
+      onDelete: 'set null',
+    }),
     cover: integer('cover_id').references(() => media.id, {
       onDelete: 'set null',
     }),
@@ -1292,6 +1352,7 @@ export const board_items = pgTable(
     }),
     meta_description: varchar('meta_description'),
     publishedAt: timestamp('published_at', { mode: 'string', withTimezone: true, precision: 3 }),
+    featured: boolean('featured').default(false),
     generateSlug: boolean('generate_slug').default(true),
     slug: varchar('slug'),
     updatedAt: timestamp('updated_at', { mode: 'string', withTimezone: true, precision: 3 })
@@ -1303,12 +1364,33 @@ export const board_items = pgTable(
     _status: enum_board_items_status('_status').default('draft'),
   },
   (columns) => [
+    index('board_items__order_idx').on(columns._order),
+    index('board_items_video_idx').on(columns.video),
     index('board_items_cover_idx').on(columns.cover),
     index('board_items_meta_meta_image_idx').on(columns.meta_image),
     uniqueIndex('board_items_slug_idx').on(columns.slug),
     index('board_items_updated_at_idx').on(columns.updatedAt),
     index('board_items_created_at_idx').on(columns.createdAt),
     index('board_items__status_idx').on(columns._status),
+  ],
+)
+
+export const _board_items_v_version_subjects = pgTable(
+  '_board_items_v_version_subjects',
+  {
+    order: integer('order').notNull(),
+    parent: integer('parent_id').notNull(),
+    value: enum__board_items_v_version_subjects('value'),
+    id: serial('id').primaryKey(),
+  },
+  (columns) => [
+    index('_board_items_v_version_subjects_order_idx').on(columns.order),
+    index('_board_items_v_version_subjects_parent_idx').on(columns.parent),
+    foreignKey({
+      columns: [columns['parent']],
+      foreignColumns: [_board_items_v.id],
+      name: '_board_items_v_version_subjects_parent_fk',
+    }).onDelete('cascade'),
   ],
 )
 
@@ -1342,8 +1424,12 @@ export const _board_items_v = pgTable(
     parent: integer('parent_id').references(() => board_items.id, {
       onDelete: 'set null',
     }),
+    version__order: varchar('version__order'),
     version_title: varchar('version_title'),
     version_kind: enum__board_items_v_version_kind('version_kind'),
+    version_video: integer('version_video_id').references(() => mux_video.id, {
+      onDelete: 'set null',
+    }),
     version_cover: integer('version_cover_id').references(() => media.id, {
       onDelete: 'set null',
     }),
@@ -1360,6 +1446,7 @@ export const _board_items_v = pgTable(
       withTimezone: true,
       precision: 3,
     }),
+    version_featured: boolean('version_featured').default(false),
     version_generateSlug: boolean('version_generate_slug').default(true),
     version_slug: varchar('version_slug'),
     version_updatedAt: timestamp('version_updated_at', {
@@ -1384,6 +1471,8 @@ export const _board_items_v = pgTable(
   },
   (columns) => [
     index('_board_items_v_parent_idx').on(columns.parent),
+    index('_board_items_v_version_version__order_idx').on(columns.version__order),
+    index('_board_items_v_version_version_video_idx').on(columns.version_video),
     index('_board_items_v_version_version_cover_idx').on(columns.version_cover),
     index('_board_items_v_version_meta_version_meta_image_idx').on(columns.version_meta_image),
     index('_board_items_v_version_version_slug_idx').on(columns.version_slug),
@@ -1394,6 +1483,232 @@ export const _board_items_v = pgTable(
     index('_board_items_v_updated_at_idx').on(columns.updatedAt),
     index('_board_items_v_latest_idx').on(columns.latest),
     index('_board_items_v_autosave_idx').on(columns.autosave),
+  ],
+)
+
+export const pages_rows_proof = pgTable(
+  'pages_rows_proof',
+  {
+    _order: integer('_order').notNull(),
+    _parentID: varchar('_parent_id').notNull(),
+    id: varchar('id').primaryKey(),
+    slideType: enum_pages_rows_proof_slide_type('slide_type').default('media'),
+    image: integer('image_id').references(() => media.id, {
+      onDelete: 'set null',
+    }),
+    video: integer('video_id').references(() => mux_video.id, {
+      onDelete: 'set null',
+    }),
+    poster: integer('poster_id').references(() => media.id, {
+      onDelete: 'set null',
+    }),
+  },
+  (columns) => [
+    index('pages_rows_proof_order_idx').on(columns._order),
+    index('pages_rows_proof_parent_id_idx').on(columns._parentID),
+    index('pages_rows_proof_image_idx').on(columns.image),
+    index('pages_rows_proof_video_idx').on(columns.video),
+    index('pages_rows_proof_poster_idx').on(columns.poster),
+    foreignKey({
+      columns: [columns['_parentID']],
+      foreignColumns: [pages_rows.id],
+      name: 'pages_rows_proof_parent_id_fk',
+    }).onDelete('cascade'),
+  ],
+)
+
+export const pages_rows = pgTable(
+  'pages_rows',
+  {
+    _order: integer('_order').notNull(),
+    _parentID: integer('_parent_id').notNull(),
+    id: varchar('id').primaryKey(),
+    name: varchar('name'),
+    line: varchar('line'),
+    body: varchar('body'),
+    tags: varchar('tags'),
+    openByDefault: boolean('open_by_default').default(false),
+  },
+  (columns) => [
+    index('pages_rows_order_idx').on(columns._order),
+    index('pages_rows_parent_id_idx').on(columns._parentID),
+    foreignKey({
+      columns: [columns['_parentID']],
+      foreignColumns: [pages.id],
+      name: 'pages_rows_parent_id_fk',
+    }).onDelete('cascade'),
+  ],
+)
+
+export const pages = pgTable(
+  'pages',
+  {
+    id: serial('id').primaryKey(),
+    title: varchar('title').default('Sites, content and AI, from one person.'),
+    lede: varchar('lede').default(
+      'I build websites, make the photos and video that go on them, and build AI tools that take work off your plate. One person, one brief, all of it fitting together.',
+    ),
+    reelVideo: integer('reel_video_id').references(() => mux_video.id, {
+      onDelete: 'set null',
+    }),
+    reelPoster: integer('reel_poster_id').references(() => media.id, {
+      onDelete: 'set null',
+    }),
+    reelTag: varchar('reel_tag').default('#film'),
+    reelCaption: varchar('reel_caption').default('The reel: recent film and photo work'),
+    indexLabel: varchar('index_label').default('// ls what-i-do/'),
+    closingHeadline: varchar('closing_headline').default('Got something to build?'),
+    closingLine: varchar('closing_line').default('Tell me what it is and when you need it.'),
+    closingCtaLabel: varchar('closing_cta_label').default('say hello'),
+    closingCtaHref: varchar('closing_cta_href').default('/contact'),
+    meta_title: varchar('meta_title'),
+    meta_image: integer('meta_image_id').references(() => media.id, {
+      onDelete: 'set null',
+    }),
+    meta_description: varchar('meta_description'),
+    slug: varchar('slug').default('what-i-do'),
+    updatedAt: timestamp('updated_at', { mode: 'string', withTimezone: true, precision: 3 })
+      .defaultNow()
+      .notNull(),
+    createdAt: timestamp('created_at', { mode: 'string', withTimezone: true, precision: 3 })
+      .defaultNow()
+      .notNull(),
+    _status: enum_pages_status('_status').default('draft'),
+  },
+  (columns) => [
+    index('pages_reel_video_idx').on(columns.reelVideo),
+    index('pages_reel_poster_idx').on(columns.reelPoster),
+    index('pages_meta_meta_image_idx').on(columns.meta_image),
+    uniqueIndex('pages_slug_idx').on(columns.slug),
+    index('pages_updated_at_idx').on(columns.updatedAt),
+    index('pages_created_at_idx').on(columns.createdAt),
+    index('pages__status_idx').on(columns._status),
+  ],
+)
+
+export const _pages_v_version_rows_proof = pgTable(
+  '_pages_v_version_rows_proof',
+  {
+    _order: integer('_order').notNull(),
+    _parentID: integer('_parent_id').notNull(),
+    id: serial('id').primaryKey(),
+    slideType: enum__pages_v_version_rows_proof_slide_type('slide_type').default('media'),
+    image: integer('image_id').references(() => media.id, {
+      onDelete: 'set null',
+    }),
+    video: integer('video_id').references(() => mux_video.id, {
+      onDelete: 'set null',
+    }),
+    poster: integer('poster_id').references(() => media.id, {
+      onDelete: 'set null',
+    }),
+    _uuid: varchar('_uuid'),
+  },
+  (columns) => [
+    index('_pages_v_version_rows_proof_order_idx').on(columns._order),
+    index('_pages_v_version_rows_proof_parent_id_idx').on(columns._parentID),
+    index('_pages_v_version_rows_proof_image_idx').on(columns.image),
+    index('_pages_v_version_rows_proof_video_idx').on(columns.video),
+    index('_pages_v_version_rows_proof_poster_idx').on(columns.poster),
+    foreignKey({
+      columns: [columns['_parentID']],
+      foreignColumns: [_pages_v_version_rows.id],
+      name: '_pages_v_version_rows_proof_parent_id_fk',
+    }).onDelete('cascade'),
+  ],
+)
+
+export const _pages_v_version_rows = pgTable(
+  '_pages_v_version_rows',
+  {
+    _order: integer('_order').notNull(),
+    _parentID: integer('_parent_id').notNull(),
+    id: serial('id').primaryKey(),
+    name: varchar('name'),
+    line: varchar('line'),
+    body: varchar('body'),
+    tags: varchar('tags'),
+    openByDefault: boolean('open_by_default').default(false),
+    _uuid: varchar('_uuid'),
+  },
+  (columns) => [
+    index('_pages_v_version_rows_order_idx').on(columns._order),
+    index('_pages_v_version_rows_parent_id_idx').on(columns._parentID),
+    foreignKey({
+      columns: [columns['_parentID']],
+      foreignColumns: [_pages_v.id],
+      name: '_pages_v_version_rows_parent_id_fk',
+    }).onDelete('cascade'),
+  ],
+)
+
+export const _pages_v = pgTable(
+  '_pages_v',
+  {
+    id: serial('id').primaryKey(),
+    parent: integer('parent_id').references(() => pages.id, {
+      onDelete: 'set null',
+    }),
+    version_title: varchar('version_title').default('Sites, content and AI, from one person.'),
+    version_lede: varchar('version_lede').default(
+      'I build websites, make the photos and video that go on them, and build AI tools that take work off your plate. One person, one brief, all of it fitting together.',
+    ),
+    version_reelVideo: integer('version_reel_video_id').references(() => mux_video.id, {
+      onDelete: 'set null',
+    }),
+    version_reelPoster: integer('version_reel_poster_id').references(() => media.id, {
+      onDelete: 'set null',
+    }),
+    version_reelTag: varchar('version_reel_tag').default('#film'),
+    version_reelCaption: varchar('version_reel_caption').default(
+      'The reel: recent film and photo work',
+    ),
+    version_indexLabel: varchar('version_index_label').default('// ls what-i-do/'),
+    version_closingHeadline: varchar('version_closing_headline').default('Got something to build?'),
+    version_closingLine: varchar('version_closing_line').default(
+      'Tell me what it is and when you need it.',
+    ),
+    version_closingCtaLabel: varchar('version_closing_cta_label').default('say hello'),
+    version_closingCtaHref: varchar('version_closing_cta_href').default('/contact'),
+    version_meta_title: varchar('version_meta_title'),
+    version_meta_image: integer('version_meta_image_id').references(() => media.id, {
+      onDelete: 'set null',
+    }),
+    version_meta_description: varchar('version_meta_description'),
+    version_slug: varchar('version_slug').default('what-i-do'),
+    version_updatedAt: timestamp('version_updated_at', {
+      mode: 'string',
+      withTimezone: true,
+      precision: 3,
+    }),
+    version_createdAt: timestamp('version_created_at', {
+      mode: 'string',
+      withTimezone: true,
+      precision: 3,
+    }),
+    version__status: enum__pages_v_version_status('version__status').default('draft'),
+    createdAt: timestamp('created_at', { mode: 'string', withTimezone: true, precision: 3 })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp('updated_at', { mode: 'string', withTimezone: true, precision: 3 })
+      .defaultNow()
+      .notNull(),
+    latest: boolean('latest'),
+    autosave: boolean('autosave'),
+  },
+  (columns) => [
+    index('_pages_v_parent_idx').on(columns.parent),
+    index('_pages_v_version_version_reel_video_idx').on(columns.version_reelVideo),
+    index('_pages_v_version_version_reel_poster_idx').on(columns.version_reelPoster),
+    index('_pages_v_version_meta_version_meta_image_idx').on(columns.version_meta_image),
+    index('_pages_v_version_version_slug_idx').on(columns.version_slug),
+    index('_pages_v_version_version_updated_at_idx').on(columns.version_updatedAt),
+    index('_pages_v_version_version_created_at_idx').on(columns.version_createdAt),
+    index('_pages_v_version_version__status_idx').on(columns.version__status),
+    index('_pages_v_created_at_idx').on(columns.createdAt),
+    index('_pages_v_updated_at_idx').on(columns.updatedAt),
+    index('_pages_v_latest_idx').on(columns.latest),
+    index('_pages_v_autosave_idx').on(columns.autosave),
   ],
 )
 
@@ -2072,6 +2387,7 @@ export const payload_locked_documents_rels = pgTable(
     postsID: integer('posts_id'),
     projectsID: integer('projects_id'),
     'board-itemsID': integer('board_items_id'),
+    pagesID: integer('pages_id'),
     'mux-videoID': integer('mux_video_id'),
     redirectsID: integer('redirects_id'),
     formsID: integer('forms_id'),
@@ -2089,6 +2405,7 @@ export const payload_locked_documents_rels = pgTable(
     index('payload_locked_documents_rels_posts_id_idx').on(columns.postsID),
     index('payload_locked_documents_rels_projects_id_idx').on(columns.projectsID),
     index('payload_locked_documents_rels_board_items_id_idx').on(columns['board-itemsID']),
+    index('payload_locked_documents_rels_pages_id_idx').on(columns.pagesID),
     index('payload_locked_documents_rels_mux_video_id_idx').on(columns['mux-videoID']),
     index('payload_locked_documents_rels_redirects_id_idx').on(columns.redirectsID),
     index('payload_locked_documents_rels_forms_id_idx').on(columns.formsID),
@@ -2135,6 +2452,11 @@ export const payload_locked_documents_rels = pgTable(
       columns: [columns['board-itemsID']],
       foreignColumns: [board_items.id],
       name: 'payload_locked_documents_rels_board_items_fk',
+    }).onDelete('cascade'),
+    foreignKey({
+      columns: [columns['pagesID']],
+      foreignColumns: [pages.id],
+      name: 'payload_locked_documents_rels_pages_fk',
     }).onDelete('cascade'),
     foreignKey({
       columns: [columns['mux-videoID']],
@@ -2303,6 +2625,30 @@ export const footer = pgTable('footer', {
   createdAt: timestamp('created_at', { mode: 'string', withTimezone: true, precision: 3 }),
 })
 
+export const site_settings_hero_photos = pgTable(
+  'site_settings_hero_photos',
+  {
+    _order: integer('_order').notNull(),
+    _parentID: integer('_parent_id').notNull(),
+    id: varchar('id').primaryKey(),
+    image: integer('image_id')
+      .notNull()
+      .references(() => media.id, {
+        onDelete: 'set null',
+      }),
+  },
+  (columns) => [
+    index('site_settings_hero_photos_order_idx').on(columns._order),
+    index('site_settings_hero_photos_parent_id_idx').on(columns._parentID),
+    index('site_settings_hero_photos_image_idx').on(columns.image),
+    foreignKey({
+      columns: [columns['_parentID']],
+      foreignColumns: [site_settings.id],
+      name: 'site_settings_hero_photos_parent_id_fk',
+    }).onDelete('cascade'),
+  ],
+)
+
 export const site_settings = pgTable(
   'site_settings',
   {
@@ -2310,7 +2656,7 @@ export const site_settings = pgTable(
     name: varchar('name').notNull().default('Jamie McNeil'),
     statusText: varchar('status_text').notNull().default('available for work'),
     email: varchar('email').notNull().default('jamie@jamjam.dev'),
-    location: varchar('location').notNull().default('Melbourne, Australia'),
+    location: varchar('location').notNull().default('North-east Victoria, Australia'),
     contactHeadline: varchar('contact_headline')
       .notNull()
       .default('Reach out about a project or role.'),
@@ -2322,15 +2668,36 @@ export const site_settings = pgTable(
     contactResponseTime: varchar('contact_response_time')
       .notNull()
       .default('Usually within one business day'),
+    heroSubheading: varchar('hero_subheading')
+      .notNull()
+      .default('Web, AI and video work, with a soft spot for anything with an engine.'),
+    heroWeb_image: integer('hero_web_image_id').references(() => media.id, {
+      onDelete: 'set null',
+    }),
+    heroWeb_video: integer('hero_web_video_id').references(() => mux_video.id, {
+      onDelete: 'set null',
+    }),
+    heroAi_image: integer('hero_ai_image_id').references(() => media.id, {
+      onDelete: 'set null',
+    }),
+    heroAi_video: integer('hero_ai_video_id').references(() => mux_video.id, {
+      onDelete: 'set null',
+    }),
+    heroFilm_image: integer('hero_film_image_id').references(() => media.id, {
+      onDelete: 'set null',
+    }),
+    heroFilm_video: integer('hero_film_video_id').references(() => mux_video.id, {
+      onDelete: 'set null',
+    }),
     homeIntro: jsonb('home_intro'),
     aboutSectionLabel: varchar('about_section_label').notNull().default('// about'),
     aboutHeadline: varchar('about_headline')
       .notNull()
-      .default('Full-stack developer based in Melbourne.'),
+      .default('I build the site, then shoot what it’s selling.'),
     aboutBio: varchar('about_bio')
       .notNull()
       .default(
-        'I build websites, web apps, and AI-powered tools. Comfortable across the stack — from design systems to deployment. Currently looking for my next role.',
+        'Web developer, photographer and filmmaker in north-east Victoria. I build sites and AI tools, shoot the photos and footage that go with them, and lean towards motorcycles and cars. Open to freelance and full-time.',
       ),
     aboutPhoto: integer('about_photo_id')
       .notNull()
@@ -2340,7 +2707,15 @@ export const site_settings = pgTable(
     updatedAt: timestamp('updated_at', { mode: 'string', withTimezone: true, precision: 3 }),
     createdAt: timestamp('created_at', { mode: 'string', withTimezone: true, precision: 3 }),
   },
-  (columns) => [index('site_settings_about_photo_idx').on(columns.aboutPhoto)],
+  (columns) => [
+    index('site_settings_hero_web_hero_web_image_idx').on(columns.heroWeb_image),
+    index('site_settings_hero_web_hero_web_video_idx').on(columns.heroWeb_video),
+    index('site_settings_hero_ai_hero_ai_image_idx').on(columns.heroAi_image),
+    index('site_settings_hero_ai_hero_ai_video_idx').on(columns.heroAi_video),
+    index('site_settings_hero_film_hero_film_image_idx').on(columns.heroFilm_image),
+    index('site_settings_hero_film_hero_film_video_idx').on(columns.heroFilm_video),
+    index('site_settings_about_photo_idx').on(columns.aboutPhoto),
+  ],
 )
 
 export const hearts = pgTable('hearts', {
@@ -2641,6 +3016,13 @@ export const relations__projects_v = relations(_projects_v, ({ one, many }) => (
     relationName: '_rels',
   }),
 }))
+export const relations_board_items_subjects = relations(board_items_subjects, ({ one }) => ({
+  parent: one(board_items, {
+    fields: [board_items_subjects.parent],
+    references: [board_items.id],
+    relationName: 'subjects',
+  }),
+}))
 export const relations_board_items_stills = relations(board_items_stills, ({ one }) => ({
   _parentID: one(board_items, {
     fields: [board_items_stills._parentID],
@@ -2654,10 +3036,18 @@ export const relations_board_items_stills = relations(board_items_stills, ({ one
   }),
 }))
 export const relations_board_items = relations(board_items, ({ one, many }) => ({
+  video: one(mux_video, {
+    fields: [board_items.video],
+    references: [mux_video.id],
+    relationName: 'video',
+  }),
   cover: one(media, {
     fields: [board_items.cover],
     references: [media.id],
     relationName: 'cover',
+  }),
+  subjects: many(board_items_subjects, {
+    relationName: 'subjects',
   }),
   stills: many(board_items_stills, {
     relationName: 'stills',
@@ -2668,6 +3058,16 @@ export const relations_board_items = relations(board_items, ({ one, many }) => (
     relationName: 'meta_image',
   }),
 }))
+export const relations__board_items_v_version_subjects = relations(
+  _board_items_v_version_subjects,
+  ({ one }) => ({
+    parent: one(_board_items_v, {
+      fields: [_board_items_v_version_subjects.parent],
+      references: [_board_items_v.id],
+      relationName: 'version_subjects',
+    }),
+  }),
+)
 export const relations__board_items_v_version_stills = relations(
   _board_items_v_version_stills,
   ({ one }) => ({
@@ -2689,16 +3089,139 @@ export const relations__board_items_v = relations(_board_items_v, ({ one, many }
     references: [board_items.id],
     relationName: 'parent',
   }),
+  version_video: one(mux_video, {
+    fields: [_board_items_v.version_video],
+    references: [mux_video.id],
+    relationName: 'version_video',
+  }),
   version_cover: one(media, {
     fields: [_board_items_v.version_cover],
     references: [media.id],
     relationName: 'version_cover',
+  }),
+  version_subjects: many(_board_items_v_version_subjects, {
+    relationName: 'version_subjects',
   }),
   version_stills: many(_board_items_v_version_stills, {
     relationName: 'version_stills',
   }),
   version_meta_image: one(media, {
     fields: [_board_items_v.version_meta_image],
+    references: [media.id],
+    relationName: 'version_meta_image',
+  }),
+}))
+export const relations_pages_rows_proof = relations(pages_rows_proof, ({ one }) => ({
+  _parentID: one(pages_rows, {
+    fields: [pages_rows_proof._parentID],
+    references: [pages_rows.id],
+    relationName: 'proof',
+  }),
+  image: one(media, {
+    fields: [pages_rows_proof.image],
+    references: [media.id],
+    relationName: 'image',
+  }),
+  video: one(mux_video, {
+    fields: [pages_rows_proof.video],
+    references: [mux_video.id],
+    relationName: 'video',
+  }),
+  poster: one(media, {
+    fields: [pages_rows_proof.poster],
+    references: [media.id],
+    relationName: 'poster',
+  }),
+}))
+export const relations_pages_rows = relations(pages_rows, ({ one, many }) => ({
+  _parentID: one(pages, {
+    fields: [pages_rows._parentID],
+    references: [pages.id],
+    relationName: 'rows',
+  }),
+  proof: many(pages_rows_proof, {
+    relationName: 'proof',
+  }),
+}))
+export const relations_pages = relations(pages, ({ one, many }) => ({
+  reelVideo: one(mux_video, {
+    fields: [pages.reelVideo],
+    references: [mux_video.id],
+    relationName: 'reelVideo',
+  }),
+  reelPoster: one(media, {
+    fields: [pages.reelPoster],
+    references: [media.id],
+    relationName: 'reelPoster',
+  }),
+  rows: many(pages_rows, {
+    relationName: 'rows',
+  }),
+  meta_image: one(media, {
+    fields: [pages.meta_image],
+    references: [media.id],
+    relationName: 'meta_image',
+  }),
+}))
+export const relations__pages_v_version_rows_proof = relations(
+  _pages_v_version_rows_proof,
+  ({ one }) => ({
+    _parentID: one(_pages_v_version_rows, {
+      fields: [_pages_v_version_rows_proof._parentID],
+      references: [_pages_v_version_rows.id],
+      relationName: 'proof',
+    }),
+    image: one(media, {
+      fields: [_pages_v_version_rows_proof.image],
+      references: [media.id],
+      relationName: 'image',
+    }),
+    video: one(mux_video, {
+      fields: [_pages_v_version_rows_proof.video],
+      references: [mux_video.id],
+      relationName: 'video',
+    }),
+    poster: one(media, {
+      fields: [_pages_v_version_rows_proof.poster],
+      references: [media.id],
+      relationName: 'poster',
+    }),
+  }),
+)
+export const relations__pages_v_version_rows = relations(
+  _pages_v_version_rows,
+  ({ one, many }) => ({
+    _parentID: one(_pages_v, {
+      fields: [_pages_v_version_rows._parentID],
+      references: [_pages_v.id],
+      relationName: 'version_rows',
+    }),
+    proof: many(_pages_v_version_rows_proof, {
+      relationName: 'proof',
+    }),
+  }),
+)
+export const relations__pages_v = relations(_pages_v, ({ one, many }) => ({
+  parent: one(pages, {
+    fields: [_pages_v.parent],
+    references: [pages.id],
+    relationName: 'parent',
+  }),
+  version_reelVideo: one(mux_video, {
+    fields: [_pages_v.version_reelVideo],
+    references: [mux_video.id],
+    relationName: 'version_reelVideo',
+  }),
+  version_reelPoster: one(media, {
+    fields: [_pages_v.version_reelPoster],
+    references: [media.id],
+    relationName: 'version_reelPoster',
+  }),
+  version_rows: many(_pages_v_version_rows, {
+    relationName: 'version_rows',
+  }),
+  version_meta_image: one(media, {
+    fields: [_pages_v.version_meta_image],
     references: [media.id],
     relationName: 'version_meta_image',
   }),
@@ -2991,6 +3514,11 @@ export const relations_payload_locked_documents_rels = relations(
       references: [board_items.id],
       relationName: 'board-items',
     }),
+    pagesID: one(pages, {
+      fields: [payload_locked_documents_rels.pagesID],
+      references: [pages.id],
+      relationName: 'pages',
+    }),
     'mux-videoID': one(mux_video, {
       fields: [payload_locked_documents_rels['mux-videoID']],
       references: [mux_video.id],
@@ -3080,7 +3608,55 @@ export const relations_header = relations(header, ({ many }) => ({
   }),
 }))
 export const relations_footer = relations(footer, () => ({}))
-export const relations_site_settings = relations(site_settings, ({ one }) => ({
+export const relations_site_settings_hero_photos = relations(
+  site_settings_hero_photos,
+  ({ one }) => ({
+    _parentID: one(site_settings, {
+      fields: [site_settings_hero_photos._parentID],
+      references: [site_settings.id],
+      relationName: 'heroPhotos',
+    }),
+    image: one(media, {
+      fields: [site_settings_hero_photos.image],
+      references: [media.id],
+      relationName: 'image',
+    }),
+  }),
+)
+export const relations_site_settings = relations(site_settings, ({ one, many }) => ({
+  heroWeb_image: one(media, {
+    fields: [site_settings.heroWeb_image],
+    references: [media.id],
+    relationName: 'heroWeb_image',
+  }),
+  heroWeb_video: one(mux_video, {
+    fields: [site_settings.heroWeb_video],
+    references: [mux_video.id],
+    relationName: 'heroWeb_video',
+  }),
+  heroAi_image: one(media, {
+    fields: [site_settings.heroAi_image],
+    references: [media.id],
+    relationName: 'heroAi_image',
+  }),
+  heroAi_video: one(mux_video, {
+    fields: [site_settings.heroAi_video],
+    references: [mux_video.id],
+    relationName: 'heroAi_video',
+  }),
+  heroFilm_image: one(media, {
+    fields: [site_settings.heroFilm_image],
+    references: [media.id],
+    relationName: 'heroFilm_image',
+  }),
+  heroFilm_video: one(mux_video, {
+    fields: [site_settings.heroFilm_video],
+    references: [mux_video.id],
+    relationName: 'heroFilm_video',
+  }),
+  heroPhotos: many(site_settings_hero_photos, {
+    relationName: 'heroPhotos',
+  }),
   aboutPhoto: one(media, {
     fields: [site_settings.aboutPhoto],
     references: [media.id],
@@ -3109,12 +3685,18 @@ type DatabaseSchema = {
   enum__projects_v_version_type: typeof enum__projects_v_version_type
   enum__projects_v_version_lifecycle: typeof enum__projects_v_version_lifecycle
   enum__projects_v_version_status: typeof enum__projects_v_version_status
+  enum_board_items_subjects: typeof enum_board_items_subjects
   enum_board_items_kind: typeof enum_board_items_kind
   enum_board_items_set_layout: typeof enum_board_items_set_layout
   enum_board_items_status: typeof enum_board_items_status
+  enum__board_items_v_version_subjects: typeof enum__board_items_v_version_subjects
   enum__board_items_v_version_kind: typeof enum__board_items_v_version_kind
   enum__board_items_v_version_set_layout: typeof enum__board_items_v_version_set_layout
   enum__board_items_v_version_status: typeof enum__board_items_v_version_status
+  enum_pages_rows_proof_slide_type: typeof enum_pages_rows_proof_slide_type
+  enum_pages_status: typeof enum_pages_status
+  enum__pages_v_version_rows_proof_slide_type: typeof enum__pages_v_version_rows_proof_slide_type
+  enum__pages_v_version_status: typeof enum__pages_v_version_status
   enum_mux_video_playback_options_playback_policy: typeof enum_mux_video_playback_options_playback_policy
   enum_redirects_to_type: typeof enum_redirects_to_type
   enum_forms_blocks_chips_options_icon: typeof enum_forms_blocks_chips_options_icon
@@ -3147,10 +3729,18 @@ type DatabaseSchema = {
   _projects_v_version_tech_stack: typeof _projects_v_version_tech_stack
   _projects_v: typeof _projects_v
   _projects_v_rels: typeof _projects_v_rels
+  board_items_subjects: typeof board_items_subjects
   board_items_stills: typeof board_items_stills
   board_items: typeof board_items
+  _board_items_v_version_subjects: typeof _board_items_v_version_subjects
   _board_items_v_version_stills: typeof _board_items_v_version_stills
   _board_items_v: typeof _board_items_v
+  pages_rows_proof: typeof pages_rows_proof
+  pages_rows: typeof pages_rows
+  pages: typeof pages
+  _pages_v_version_rows_proof: typeof _pages_v_version_rows_proof
+  _pages_v_version_rows: typeof _pages_v_version_rows
+  _pages_v: typeof _pages_v
   mux_video_playback_options: typeof mux_video_playback_options
   mux_video: typeof mux_video
   redirects: typeof redirects
@@ -3186,6 +3776,7 @@ type DatabaseSchema = {
   header: typeof header
   header_rels: typeof header_rels
   footer: typeof footer
+  site_settings_hero_photos: typeof site_settings_hero_photos
   site_settings: typeof site_settings
   hearts: typeof hearts
   relations_users_sessions: typeof relations_users_sessions
@@ -3209,10 +3800,18 @@ type DatabaseSchema = {
   relations__projects_v_version_tech_stack: typeof relations__projects_v_version_tech_stack
   relations__projects_v_rels: typeof relations__projects_v_rels
   relations__projects_v: typeof relations__projects_v
+  relations_board_items_subjects: typeof relations_board_items_subjects
   relations_board_items_stills: typeof relations_board_items_stills
   relations_board_items: typeof relations_board_items
+  relations__board_items_v_version_subjects: typeof relations__board_items_v_version_subjects
   relations__board_items_v_version_stills: typeof relations__board_items_v_version_stills
   relations__board_items_v: typeof relations__board_items_v
+  relations_pages_rows_proof: typeof relations_pages_rows_proof
+  relations_pages_rows: typeof relations_pages_rows
+  relations_pages: typeof relations_pages
+  relations__pages_v_version_rows_proof: typeof relations__pages_v_version_rows_proof
+  relations__pages_v_version_rows: typeof relations__pages_v_version_rows
+  relations__pages_v: typeof relations__pages_v
   relations_mux_video_playback_options: typeof relations_mux_video_playback_options
   relations_mux_video: typeof relations_mux_video
   relations_redirects_rels: typeof relations_redirects_rels
@@ -3248,6 +3847,7 @@ type DatabaseSchema = {
   relations_header_rels: typeof relations_header_rels
   relations_header: typeof relations_header
   relations_footer: typeof relations_footer
+  relations_site_settings_hero_photos: typeof relations_site_settings_hero_photos
   relations_site_settings: typeof relations_site_settings
   relations_hearts: typeof relations_hearts
 }
