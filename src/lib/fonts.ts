@@ -13,6 +13,23 @@ export const schibstedGrotesk = localFont({
   fallback: ['ui-sans-serif', 'system-ui', 'sans-serif'],
 })
 
+// Body text only; headings stay in Schibsted Grotesk.
+// Licence (keep alongside the files): ../fonts/timeless-sans/LICENSE.pdf
+export const timelessSans = localFont({
+  src: [
+    { path: '../fonts/timeless-sans/TimelessSansVF.woff2', weight: '300 800', style: 'normal' },
+    { path: '../fonts/timeless-sans/TimelessSans-LightItalic.woff2', weight: '300', style: 'italic' },
+    {
+      path: '../fonts/timeless-sans/TimelessSans-RegularItalic.woff2',
+      weight: '400',
+      style: 'italic',
+    },
+  ],
+  variable: '--font-body',
+  display: 'swap',
+  fallback: ['ui-sans-serif', 'system-ui', 'sans-serif'],
+})
+
 export const jetbrainsMono = localFont({
   preload: false,
   src: [

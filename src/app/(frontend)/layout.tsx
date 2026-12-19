@@ -8,7 +8,7 @@ import { SpeedInsights } from '@vercel/speed-insights/next'
 
 import { Footer } from '@/components/layout/footer/Component'
 import { Header } from '@/components/layout/header/Component'
-import { jetbrainsMono, schibstedGrotesk } from '@/lib/fonts'
+import { jetbrainsMono, schibstedGrotesk, timelessSans } from '@/lib/fonts'
 import { Providers } from '@/providers'
 import { mergeOpenGraph, TWITTER_HANDLE } from '@/utilities/mergeOpenGraph'
 
@@ -18,7 +18,7 @@ import { getServerSideURL } from '@/utilities/getURL'
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html
-      className={cn(schibstedGrotesk.variable, jetbrainsMono.variable)}
+      className={cn(schibstedGrotesk.variable, timelessSans.variable, jetbrainsMono.variable)}
       data-theme="dark"
       lang="en"
       suppressHydrationWarning

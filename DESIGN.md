@@ -39,11 +39,11 @@ typography:
     lineHeight: 1.375
     letterSpacing: "normal"
   body:
-    fontFamily: "'Schibsted Grotesk', ui-sans-serif, system-ui, sans-serif"
+    fontFamily: "'Timeless Sans', ui-sans-serif, system-ui, sans-serif"
     fontSize: "1rem"
     fontWeight: 400
-    lineHeight: 1.625
-    letterSpacing: "normal"
+    lineHeight: 1.5
+    letterSpacing: "-0.025em"
   label:
     fontFamily: "'JetBrains Mono', ui-monospace, 'Courier New', monospace"
     fontSize: "0.75rem"
@@ -115,7 +115,7 @@ This system explicitly rejects generic SaaS landing pages (cream backgrounds, he
 **Key Characteristics:**
 
 - Dark-first tonal layering (`page` → `card` → `border`) instead of shadows
-- Schibsted Grotesk for display and body; JetBrains Mono for terminal voice
+- Schibsted Grotesk for display, Timeless Sans for body; JetBrains Mono for terminal voice
 - Green accent as rare signal, not wallpaper
 - Subtle borders (`#1e1e1e`) define structure on dark surfaces
 - Motion: GSAP reveals on heroes; 200ms ease-out micro-interactions on links and arrows
@@ -159,7 +159,7 @@ A restrained dark neutral base with one green accent family and a teal primary f
 ## Typography
 
 **Display Font:** Schibsted Grotesk (with ui-sans-serif, system-ui fallback)
-**Body Font:** Schibsted Grotesk (same family, weight contrast carries hierarchy)
+**Body Font:** Timeless Sans (with ui-sans-serif, system-ui fallback)
 **Label/Mono Font:** JetBrains Mono (with ui-monospace, Courier New fallback)
 
 **Character:** Schibsted Grotesk at black weight (900) for hero statements; JetBrains Mono for terminal voice. Humanist sans with Nordic clarity: technical without geometric flatness, distinct from template portfolio defaults.
@@ -169,7 +169,7 @@ A restrained dark neutral base with one green accent family and a teal primary f
 - **Display** (900, `clamp(2.25rem, 5vw, 4.5rem)`, line-height 1.1): Home hero and page-defining headlines. Max visual weight on the site.
 - **Post title** (700, `2.125rem` at large breakpoints, line-height 1.2): Article `h1` on `/posts/[slug]`. Between headline and display so the post is a document, not a marketing hero.
 - **Headline** (600, 1.125–1.5rem, line-height 1.375): Project titles, section headings within cards.
-- **Body** (400, 1rem, line-height 1.625): Prose, excerpts, form labels. Cap line length at 65–75ch for long-form posts.
+- **Body** (400, 1rem, line-height 1.5, 1.6 in posts, letter-spacing -0.025em, antialiased): Prose, excerpts, form labels. Cap line length at 65–75ch for long-form posts.
 - **Label** (400, 0.75rem mono): Section eyebrows (`// featured projects`), lifecycle badges, tag pills. Lowercase or hash-prefixed; not all-caps tracked eyebrows on every section.
 
 ### Named Rules
