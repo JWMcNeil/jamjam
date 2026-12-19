@@ -50,7 +50,7 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({ data }) => {
               href="/"
             >
               <MotoGuy />
-              <span className="hidden md:inline text-md md:text-xl font-black">jamjam.dev</span>
+              <span className="hidden md:inline font-sans text-md md:text-xl font-black">jamjam.dev</span>
               <span className="sr-only md:hidden">jamjam.dev</span>
             </Link>
             <div className="flex items-center px-4 border-r border-border shrink min-w-0">
