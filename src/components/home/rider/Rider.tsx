@@ -4,6 +4,7 @@ import { useEffect, useRef } from 'react'
 
 import { cn } from '@/utilities/ui'
 
+import { markIntroSeen, RIDER_TEXTURE } from './intro'
 import { FRAGMENT_SHADER, VERTEX_SHADER } from './shaders'
 
 type Point = { x: number; y: number }
@@ -168,7 +169,7 @@ export function Rider({ className }: { className?: string }) {
         schedule()
       }
     }
-    image.src = '/rider.webp'
+    image.src = RIDER_TEXTURE
 
     return () => {
       listeners.abort()
@@ -183,6 +184,7 @@ export function Rider({ className }: { className?: string }) {
   return (
     <canvas
       ref={ref}
+      onAnimationEnd={markIntroSeen}
       role="img"
       aria-label="Ink drawing of a skeleton rider in a white motorcycle helmet"
       className={cn('block aspect-[400/560]', className)}

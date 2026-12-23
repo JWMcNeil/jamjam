@@ -4,6 +4,7 @@ import { About } from '@/components/About'
 import { LatestPosts } from '@/components/LatestPosts'
 import { HeroHeadline } from '@/components/home/HeroHeadline'
 import { Rider } from '@/components/home/rider/Rider'
+import { RIDER_TEXTURE, SKIP_SEEN_INTRO } from '@/components/home/rider/intro'
 import { FeaturedWork } from '@/components/home/FeaturedWork'
 import { Button } from '@/components/ui/button'
 import type { SiteSetting } from '@/payload-types'
@@ -15,6 +16,7 @@ import { queryFeaturedBoardItems } from '@/lib/board/fetch'
 import { mixFeaturedWork } from '@/lib/featuredWork'
 import { populateProjectGalleryMuxVideos } from '@/utilities/populateProjectGalleryMux'
 import { getPayload } from 'payload'
+import { preload } from 'react-dom'
 
 export const revalidate = 600
 
@@ -32,6 +34,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function HomePage() {
+  preload(RIDER_TEXTURE, { as: 'image', type: 'image/webp', fetchPriority: 'high' })
   const payload = await getPayload({ config: configPromise })
 
   const [featuredProjects, latestPosts, siteSettings, featuredGalleryItems] = await Promise.all([
@@ -77,7 +80,8 @@ export default async function HomePage() {
       <JsonLd data={jsonLdForWebsite(siteSettings)} />
       {/* Hero */}
       <section className="relative flex flex-col items-center pt-10 text-center lg:min-h-[min(820px,calc(100svh-5.5rem))] lg:items-start lg:justify-center lg:py-12 lg:text-left">
-        <div className="relative z-10">
+        <script dangerouslySetInnerHTML={{ __html: SKIP_SEEN_INTRO }} />
+        <div className="hero-intro-text relative z-10">
           <HeroHeadline
             heroWeb={siteSettings.heroWeb}
             heroFilm={siteSettings.heroFilm}
@@ -100,7 +104,7 @@ export default async function HomePage() {
             </Button>
           </div>
         </div>
-        <Rider className="-mb-8 mt-8 w-[min(66vw,300px)] lg:absolute lg:-right-4 lg:bottom-0 min-[1400px]:-right-10 lg:m-0 lg:h-full lg:w-auto" />
+        <Rider className="hero-intro-rider -mb-8 mt-8 w-[min(66vw,300px)] lg:absolute lg:-right-4 lg:bottom-0 min-[1400px]:-right-10 lg:m-0 lg:h-full lg:w-auto" />
       </section>
 
       <FeaturedWork items={featuredWork} />
