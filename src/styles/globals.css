@@ -324,3 +324,49 @@ mux-player::part(top) {
   background-color: var(--color-accent);
   color: var(--color-background);
 }
+
+/* Small-screen opening: the rider holds the middle of the screen while the light crosses him,
+   then slides down to his place as the text appears. Plays once per session (rider/intro.ts). */
+@keyframes hero-intro-rider {
+  from {
+    /* 8% centres helmet and jacket together: the drawing sits slightly left in its frame. */
+    transform: translate(8%, -18rem) scale(1.25);
+  }
+}
+
+@keyframes hero-intro-text {
+  from {
+    opacity: 0;
+    transform: translateY(-0.75rem);
+  }
+}
+
+@media (width < 64rem) and (prefers-reduced-motion: no-preference) {
+  html:not([data-rider-intro='seen']) .hero-intro-rider {
+    animation: hero-intro-rider 900ms cubic-bezier(0.65, 0, 0.2, 1) 1300ms backwards;
+  }
+
+  html:not([data-rider-intro='seen']) .hero-intro-text {
+    animation: hero-intro-text 600ms ease-out 1800ms backwards;
+  }
+}
+
+/* Desktop headline, lit by the same light as the rider. Rider.tsx moves the light and fades it in
+   with --light-on; until then, and without WebGL, the headline keeps its normal colour. */
+@media (width >= 64rem) and (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .rider-lit-text {
+    --light: calc(var(--light-on, 0) * 100%);
+    --rest: color-mix(in oklab, oklch(78% 0 0) var(--light), var(--color-text-heading));
+    --edge: color-mix(in oklab, oklch(86% 0.035 150) var(--light), var(--color-text-heading));
+    --core: color-mix(in oklab, white var(--light), var(--color-text-heading));
+
+    color: transparent;
+    background: radial-gradient(
+      circle 34rem at var(--light-x, 0) var(--light-y, 0),
+      var(--core) 25%,
+      var(--edge) 62%,
+      var(--rest)
+    );
+    background-clip: text;
+  }
+}

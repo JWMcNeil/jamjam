@@ -1,11 +1,11 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
 import configPromise from '@payload-config'
 import { About } from '@/components/About'
 import { LatestPosts } from '@/components/LatestPosts'
-import { ProjectCard } from '@/components/ProjectCard'
 import { HeroHeadline } from '@/components/home/HeroHeadline'
-import { SelectedWork } from '@/components/home/SelectedWork'
+import { Rider } from '@/components/home/rider/Rider'
+import { RIDER_TEXTURE } from '@/components/home/rider/intro'
+import { FeaturedWork } from '@/components/home/FeaturedWork'
 import { Button } from '@/components/ui/button'
 import type { SiteSetting } from '@/payload-types'
 import { getCachedGlobal } from '@/utilities/getGlobals'
@@ -13,7 +13,10 @@ import { pageMeta } from '@/utilities/generateMeta'
 import { JsonLd } from '@/components/JsonLd'
 import { jsonLdForWebsite } from '@/utilities/jsonLd'
 import { queryFeaturedBoardItems } from '@/lib/board/fetch'
+import { mixFeaturedWork } from '@/lib/featuredWork'
+import { populateProjectGalleryMuxVideos } from '@/utilities/populateProjectGalleryMux'
 import { getPayload } from 'payload'
+import { preload } from 'react-dom'
 
 export const revalidate = 600
 
@@ -31,9 +34,10 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function HomePage() {
+  preload(RIDER_TEXTURE, { as: 'image', type: 'image/webp', fetchPriority: 'high' })
   const payload = await getPayload({ config: configPromise })
 
-  const [featuredProjects, latestPosts, siteSettings, featuredWork] = await Promise.all([
+  const [featuredProjects, latestPosts, siteSettings, featuredGalleryItems] = await Promise.all([
     payload.find({
       collection: 'projects',
       where: {
@@ -41,7 +45,7 @@ export default async function HomePage() {
         featured: { equals: true },
       },
       sort: 'order',
-      limit: 3,
+      limit: 4,
       depth: 1,
     }),
     payload.find({
@@ -63,72 +67,48 @@ export default async function HomePage() {
     queryFeaturedBoardItems(4),
   ])
 
+  // Linked clips are admin-read only, so load them here for the hover previews.
+  const projectsWithClips = await Promise.all(
+    featuredProjects.docs.map(
+      async (project) => (await populateProjectGalleryMuxVideos(project, payload, false)) ?? project,
+    ),
+  )
+  const featuredWork = mixFeaturedWork(projectsWithClips, featuredGalleryItems)
+
   return (
     <div className="w-full max-w-7xl mx-auto px-4">
       <JsonLd data={jsonLdForWebsite(siteSettings)} />
       {/* Hero */}
-      <section className="pb-10 pt-10 text-center md:pb-12 md:pt-14">
-        <HeroHeadline
-          heroWeb={siteSettings.heroWeb}
-          heroAi={siteSettings.heroAi}
-          heroFilm={siteSettings.heroFilm}
-          heroPhotos={siteSettings.heroPhotos}
-        />
-        {siteSettings.heroSubheading ? (
-          <p className="mx-auto mt-7 max-w-2xl text-balance text-lg text-text-secondary md:text-xl">
-            {siteSettings.heroSubheading}
-          </p>
-        ) : null}
-        <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-          <Button href="/contact" variant="default" size="lg">
-            <span aria-hidden className="text-text-prompt">
-              $
-            </span>{' '}
-            say hello
-          </Button>
-          <Button href="/what-i-do" variant="outline" size="lg" showArrow>
-            what I do
-          </Button>
+      <section className="relative flex flex-col items-center pt-10 text-center lg:min-h-[min(820px,calc(100svh-5.5rem))] lg:items-start lg:justify-center lg:py-12 lg:text-left">
+        <div className="hero-intro-text relative z-10">
+          <HeroHeadline
+            heroWeb={siteSettings.heroWeb}
+            heroFilm={siteSettings.heroFilm}
+            heroPhotos={siteSettings.heroPhotos}
+          />
+          {siteSettings.heroSubheading ? (
+            <p className="mx-auto mt-5 max-w-xl text-balance text-lg text-text-secondary md:text-xl lg:mx-0">
+              {siteSettings.heroSubheading}
+            </p>
+          ) : null}
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-3 lg:justify-start">
+            <Button href="/contact" variant="default" size="lg">
+              <span aria-hidden className="text-text-prompt">
+                $
+              </span>{' '}
+              say hello
+            </Button>
+            <Button href="/what-i-do" variant="outline" size="lg" showArrow>
+              what I do
+            </Button>
+          </div>
         </div>
+        <Rider className="hero-intro-rider -mb-8 mt-8 w-[min(66vw,300px)] lg:absolute lg:-right-4 lg:bottom-0 min-[1400px]:-right-10 lg:m-0 lg:h-full lg:w-auto" />
       </section>
 
-      <SelectedWork items={featuredWork} />
+      <FeaturedWork items={featuredWork} />
 
       <LatestPosts posts={latestPosts.docs} totalDocs={latestPosts.totalDocs} />
-
-      {/* Featured Projects */}
-      <section className="py-2 lg:py-8">
-        <div className="flex items-center justify-between mb-6">
-          <p className="text-text-muted font-mono text-xs lg:text-sm">// featured projects</p>
-          <Button href="/projects" variant="outline" size="default">
-            projects
-          </Button>
-        </div>
-        {featuredProjects.docs.length === 0 ? (
-          <p className="rounded-sm border border-border bg-page p-4 font-mono text-sm text-text-muted">
-            No featured projects yet.{' '}
-            <Link
-              href="/projects"
-              className="text-accent underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-            >
-              Browse all projects
-            </Link>
-          </p>
-        ) : (
-          <div className="grid grid-cols-1 gap-8 md:gap-4 md:grid-cols-2 lg:grid-cols-3">
-            {featuredProjects.docs.map((project, index) => (
-              <ProjectCard
-                key={project.id}
-                project={project}
-                subduedImage
-                priority={index < 3}
-              />
-            ))}
-          </div>
-        )}
-      </section>
-
-
 
       <About
         name={siteSettings.name}

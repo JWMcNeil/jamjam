@@ -131,7 +131,7 @@ export const SiteSettings: GlobalConfig = {
           label: 'Home',
           admin: {
             description:
-              'Home page hero: subheading, the media chips inside the headline, and copy. Selected work comes from Gallery items marked featured.',
+              'Home page hero: subheading, the media chips inside the headline, and copy. Featured work alternates between Projects and Gallery items marked featured.',
           },
           fields: [
             {
@@ -152,7 +152,7 @@ export const SiteSettings: GlobalConfig = {
             {
               name: 'heroAi',
               type: 'group',
-              label: 'Hero chip: Ai',
+              label: 'Hero chip: Ai (not shown at the moment)',
               fields: heroChipFields('Ai'),
             },
             {

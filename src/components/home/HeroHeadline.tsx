@@ -39,7 +39,7 @@ function ChipTag({
       href={href}
       className={cn(
         tagPillClasses(colour),
-        'absolute left-1.5 top-[-0.12em] z-10 leading-none tracking-normal transition-colors hover:text-text-heading focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
+        'absolute left-1.5 top-[-0.12em] z-10 max-md:hidden leading-none tracking-normal transition-colors hover:text-text-heading focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
       )}
     >
       {children}
@@ -71,47 +71,60 @@ function StillChip({ data, widthClass }: { data: ChipData; widthClass: string })
   )
 }
 
-type Props = Pick<SiteSetting, 'heroWeb' | 'heroAi' | 'heroFilm' | 'heroPhotos'>
+type Props = Pick<SiteSetting, 'heroWeb' | 'heroFilm' | 'heroPhotos'>
 
-export function HeroHeadline({ heroWeb, heroAi, heroFilm, heroPhotos }: Props) {
+/** One clause per line, so each chip sits with the verb that made it. */
+function Line({ children }: { children: React.ReactNode }) {
+  return <span className="block">{children}</span>
+}
+
+export function HeroHeadline({ heroWeb, heroFilm, heroPhotos }: Props) {
   const photos = (heroPhotos ?? []).map((row) => row.image).filter(isMedia)
 
   return (
     <h1
-      aria-label="Making web, Ai, film and photography."
-      className="pt-[0.2em] text-center text-[clamp(2.5rem,8.6vw,8.25rem)] font-black leading-[1.5] tracking-[-0.035em] text-text-heading motion-safe:animate-subtle-fade"
+      data-rider-lights
+      aria-label="I build the site, shoot the film and take the photos."
+      className="rider-lit-text text-center text-[clamp(1.5rem,8.2vw,4.75rem)] font-black leading-[1.36] lg:text-left lg:text-[clamp(3.25rem,5.2vw,4.75rem)] tracking-[-0.035em] text-text-heading motion-safe:animate-subtle-fade"
     >
-      <Word>Making</Word>{' '}
-      <span className="relative inline-block">
-        <ChipTag href="/projects" colour="blueSlate">
-          #web
-        </ChipTag>
-        <StillChip data={heroWeb} widthClass="w-[2.3em]" />
-      </span>
-      <Word>web,</Word>{' '}
-      <span className="relative inline-block">
-        <ChipTag href="/lab" colour="emerald">
-          #ai
-        </ChipTag>
-        <StillChip data={heroAi} widthClass="w-[1.7em]" />
-      </span>
-      <Word>Ai,</Word>{' '}
-      <span className="relative inline-block">
-        <ChipTag href="/gallery" colour="rose">
-          #film
-        </ChipTag>
-        <StillChip data={heroFilm} widthClass="w-[2.3em]" />
-      </span>
-      <Word>film</Word> <Word>&amp;</Word>{' '}
-      <span className="relative inline-block">
-        <ChipTag href="/gallery" colour="amber">
-          #photography
-        </ChipTag>
-        <span aria-hidden className={cn(chipFrame, 'w-[2.3em]')}>
-          <ChipSlides stills={photos} />
+      <Line>
+        <Word>I build the</Word>{' '}
+        <span className="whitespace-nowrap">
+          <span className="relative inline-block">
+            <ChipTag href="/projects" colour="blueSlate">
+              #web
+            </ChipTag>
+            <StillChip data={heroWeb} widthClass="w-[1.7em]" />
+          </span>
+          site,
         </span>
-      </span>
-      <Word>photography.</Word>
+      </Line>
+      <Line>
+        <Word>shoot the</Word>{' '}
+        <span className="whitespace-nowrap">
+          <span className="relative inline-block">
+            <ChipTag href="/gallery" colour="rose">
+              #film
+            </ChipTag>
+            <StillChip data={heroFilm} widthClass="w-[1.7em]" />
+          </span>
+          film
+        </span>
+      </Line>
+      <Line>
+        <Word>&amp; take the</Word>{' '}
+        <span className="whitespace-nowrap">
+          <span className="relative inline-block">
+            <ChipTag href="/gallery" colour="amber">
+              #photography
+            </ChipTag>
+            <span aria-hidden className={cn(chipFrame, 'w-[1.7em]')}>
+              <ChipSlides stills={photos} />
+            </span>
+          </span>
+          photos.
+        </span>
+      </Line>
     </h1>
   )
 }

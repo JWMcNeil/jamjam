@@ -10,6 +10,7 @@ import { TerminalButton } from '@/components/ui/terminal-button'
 import { cn } from '@/utilities/ui'
 import type { DefaultTypedEditorState } from '@payloadcms/richtext-lexical'
 
+import { Choice } from './Choice'
 import { fields } from './fields'
 import { getClientSideURL } from '@/utilities/getURL'
 
@@ -135,7 +136,10 @@ export const FormBlock: React.FC<FormBlockProps> = (props) => {
 
   const fieldList = formFromProps.fields?.map((field, index) => {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const Field: React.FC<any> = fields?.[field.blockType as keyof typeof fields]
+    const Field: React.FC<any> =
+      isContact && field.blockType === 'select' && field.options.length <= 5
+        ? Choice
+        : fields?.[field.blockType as keyof typeof fields]
     if (!Field) return null
 
     const fieldForUi =
@@ -176,7 +180,13 @@ export const FormBlock: React.FC<FormBlockProps> = (props) => {
         <RichText data={confirmationMessage} />
       )}
       {isLoading && !hasSubmitted && <p>Loading, please wait...</p>}
-      {error && <div>{`${error.status || '500'}: ${error.message || ''}`}</div>}
+      {error && (
+        <p role="alert" className="mb-6 text-red-500">
+          {isContact
+            ? 'Your message didn’t send. Try again, or email me directly.'
+            : `${error.status || '500'}: ${error.message || ''}`}
+        </p>
+      )}
       {!hasSubmitted && (
         <form id={String(formID)} onSubmit={handleSubmit(onSubmit)}>
           <div
