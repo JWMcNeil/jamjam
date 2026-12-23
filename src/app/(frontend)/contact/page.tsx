@@ -1,7 +1,8 @@
 /**
  * Contact wiring:
  * - Forms: title must be exactly `Contact` (see getCachedContactForm).
- * - Field order recommended: text (name), email, select (subject), textarea (message).
+ * - Field order recommended: select (what it's about), text (name), email, textarea (message).
+ * - Selects with five options or fewer show as buttons, so every choice is visible.
  * - Set name + email blocks to width 50% in the CMS for a two-column row.
  * - Submit label e.g. `send message` — shell adds `$` and `->` via TerminalButton.
  */
@@ -9,9 +10,10 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 
 import type { Form as FormType } from '@payloadcms/plugin-form-builder/types'
-import type { SiteSetting } from '@/payload-types'
+import type { Footer, SiteSetting } from '@/payload-types'
 
 import { FormBlock } from '@/components/blocks/Form/Component'
+import { CopyEmailButton } from '@/components/contact/CopyEmailButton'
 import { StatusDot } from '@/components/StatusDot'
 import React from 'react'
 
@@ -24,9 +26,10 @@ export const revalidate = 600
 
 export default async function ContactPage() {
   const getSiteSettings = getCachedGlobal('site-settings', 0)
-  const [siteSettingsRaw, contactForm] = await Promise.all([
+  const [siteSettingsRaw, contactForm, footerRaw] = await Promise.all([
     getSiteSettings(),
     getCachedContactForm(),
+    getCachedGlobal('footer', 1)(),
   ])
   const siteSettings = siteSettingsRaw as SiteSetting
 
@@ -42,61 +45,77 @@ export default async function ContactPage() {
   const contactResponseTime =
     siteSettings.contactResponseTime ?? 'Usually within one business day'
   const { email, location, statusText } = siteSettings
+  const footer = footerRaw as Footer
+  const profiles = [
+    { label: 'LinkedIn', url: footer?.linkedinUrl?.trim() },
+    { label: 'GitHub', url: footer?.githubUrl?.trim() },
+  ].filter((profile) => profile.url)
 
   return (
-    <div className="mx-auto w-full max-w-7xl px-4 py-16 md:px-10">
-      <p className="mb-2 font-mono text-sm text-text-prompt">
-        jamjam:~$ cat contact.md | <span className="text-accent">head</span>
-      </p>
+    <div className="mx-auto w-full max-w-7xl px-4 pb-16 pt-10 md:pt-14">
+      <h1 className="max-w-4xl text-balance text-[clamp(2.25rem,5vw,4.5rem)] font-black leading-[1.05] tracking-[-0.035em] text-text-heading">
+        {contactHeadline}
+      </h1>
+      <p className="mt-5 max-w-2xl text-pretty text-lg text-text-secondary">{contactIntro}</p>
 
-      <div className="mt-8 rounded-sm border border-border md:grid md:grid-cols-2 md:gap-0">
-        <div className="border-border p-6 md:border-r md:p-10">
-          <h1 className="text-2xl font-bold tracking-tight text-foreground md:text-3xl">
-            {contactHeadline}
-          </h1>
-          <p className="mt-4 max-w-md text-muted-foreground">{contactIntro}</p>
+      <div className="mt-12 grid gap-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] lg:gap-20">
+        <FormBlock
+          enableIntro={false}
+          form={contactForm as unknown as FormType}
+          variant="contact"
+        />
 
-          <dl className="mt-10 space-y-4 font-mono text-sm">
+        <aside className="border-t border-border pt-8 lg:border-l lg:border-t-0 lg:pl-10 lg:pt-0">
+          <h2 className="text-xl font-bold text-text-heading">Prefer email?</h2>
+          <a
+            className="mt-2 block break-words text-lg text-primary underline-offset-4 hover:underline"
+            href={`mailto:${email}`}
+          >
+            {email}
+          </a>
+          <div className="mt-4">
+            <CopyEmailButton email={email} />
+          </div>
+
+          <dl className="mt-10 space-y-5 text-text-secondary">
             <div>
-              <dt className="text-text-dim">// email</dt>
-              <dd>
-                <a
-                  className="text-foreground underline-offset-4 hover:underline"
-                  href={`mailto:${email}`}
-                >
-                  {email}
-                </a>
-              </dd>
+              <dt className="text-sm text-text-dim">Reply time</dt>
+              <dd>{contactResponseTime}</dd>
             </div>
             <div>
-              <dt className="text-text-dim">// location</dt>
-              <dd className="text-foreground">{location}</dd>
+              <dt className="text-sm text-text-dim">Based in</dt>
+              <dd>{location}</dd>
             </div>
             <div>
-              <dt className="text-text-dim">// availability</dt>
-              <dd className="flex items-center gap-2 text-foreground">
+              <dt className="text-sm text-text-dim">Status</dt>
+              <dd className="flex items-center gap-2">
                 {statusText}
                 <StatusDot />
               </dd>
             </div>
-            <div>
-              <dt className="text-text-dim">// typical reply</dt>
-              <dd className="text-foreground">{contactResponseTime}</dd>
-            </div>
+            {profiles.length > 0 ? (
+              <div>
+                <dt className="text-sm text-text-dim">Elsewhere</dt>
+                <dd className="flex gap-5">
+                  {profiles.map(({ label, url }) => (
+                    <a
+                      key={label}
+                      href={url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-primary underline-offset-4 hover:underline"
+                    >
+                      {label}
+                    </a>
+                  ))}
+                </dd>
+              </div>
+            ) : null}
           </dl>
-        </div>
-
-        <div className="border-t border-border p-6 md:border-t-0 md:p-10">
-          <p className="mb-6 font-mono text-sm text-text-dim">// message form</p>
-          <FormBlock
-            enableIntro={false}
-            form={contactForm as unknown as FormType}
-            variant="contact"
-          />
-          <p className="mt-6 font-mono text-xs text-muted-foreground">
+          <p className="mt-10 text-sm text-text-dim">
             No mailing lists. I reply personally, not with auto-responders.
           </p>
-        </div>
+        </aside>
       </div>
     </div>
   )
