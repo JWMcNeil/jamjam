@@ -329,7 +329,8 @@ mux-player::part(top) {
    then slides down to his place as the text appears. Plays once per session (rider/intro.ts). */
 @keyframes hero-intro-rider {
   from {
-    transform: translateY(-18rem) scale(1.25);
+    /* 8% centres helmet and jacket together: the drawing sits slightly left in its frame. */
+    transform: translate(8%, -18rem) scale(1.25);
   }
 }
 
