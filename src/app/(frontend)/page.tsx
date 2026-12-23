@@ -3,6 +3,7 @@ import configPromise from '@payload-config'
 import { About } from '@/components/About'
 import { LatestPosts } from '@/components/LatestPosts'
 import { HeroHeadline } from '@/components/home/HeroHeadline'
+import { Rider } from '@/components/home/rider/Rider'
 import { FeaturedWork } from '@/components/home/FeaturedWork'
 import { Button } from '@/components/ui/button'
 import type { SiteSetting } from '@/payload-types'
@@ -75,28 +76,31 @@ export default async function HomePage() {
     <div className="w-full max-w-7xl mx-auto px-4">
       <JsonLd data={jsonLdForWebsite(siteSettings)} />
       {/* Hero */}
-      <section className="pb-10 pt-10 text-center md:pb-12 md:pt-14">
-        <HeroHeadline
-          heroWeb={siteSettings.heroWeb}
-          heroFilm={siteSettings.heroFilm}
-          heroPhotos={siteSettings.heroPhotos}
-        />
-        {siteSettings.heroSubheading ? (
-          <p className="mx-auto mt-7 max-w-2xl text-balance text-lg text-text-secondary md:text-xl">
-            {siteSettings.heroSubheading}
-          </p>
-        ) : null}
-        <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-          <Button href="/contact" variant="default" size="lg">
-            <span aria-hidden className="text-text-prompt">
-              $
-            </span>{' '}
-            say hello
-          </Button>
-          <Button href="/what-i-do" variant="outline" size="lg" showArrow>
-            what I do
-          </Button>
+      <section className="relative flex flex-col items-center pt-10 text-center lg:min-h-[min(820px,calc(100svh-5.5rem))] lg:items-start lg:justify-center lg:py-12 lg:text-left">
+        <div className="relative z-10">
+          <HeroHeadline
+            heroWeb={siteSettings.heroWeb}
+            heroFilm={siteSettings.heroFilm}
+            heroPhotos={siteSettings.heroPhotos}
+          />
+          {siteSettings.heroSubheading ? (
+            <p className="mx-auto mt-5 max-w-xl text-balance text-lg text-text-secondary md:text-xl lg:mx-0">
+              {siteSettings.heroSubheading}
+            </p>
+          ) : null}
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-3 lg:justify-start">
+            <Button href="/contact" variant="default" size="lg">
+              <span aria-hidden className="text-text-prompt">
+                $
+              </span>{' '}
+              say hello
+            </Button>
+            <Button href="/what-i-do" variant="outline" size="lg" showArrow>
+              what I do
+            </Button>
+          </div>
         </div>
+        <Rider className="-mb-8 mt-8 w-[min(66vw,300px)] lg:absolute lg:-right-4 lg:bottom-0 min-[1400px]:-right-10 lg:m-0 lg:h-full lg:w-auto" />
       </section>
 
       <FeaturedWork items={featuredWork} />

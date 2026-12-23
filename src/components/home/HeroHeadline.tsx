@@ -84,7 +84,7 @@ export function HeroHeadline({ heroWeb, heroFilm, heroPhotos }: Props) {
   return (
     <h1
       aria-label="I build the site, shoot the film and take the photos."
-      className="pt-[0.2em] text-center text-[clamp(1.5rem,8.2vw,6.9rem)] font-black leading-[1.4] tracking-[-0.035em] text-text-heading motion-safe:animate-subtle-fade"
+      className="text-center text-[clamp(1.5rem,8.2vw,4.75rem)] font-black leading-[1.36] lg:text-left lg:text-[clamp(3.25rem,5.2vw,4.75rem)] tracking-[-0.035em] text-text-heading motion-safe:animate-subtle-fade"
     >
       <Line>
         <Word>I build the</Word>{' '}
@@ -93,7 +93,7 @@ export function HeroHeadline({ heroWeb, heroFilm, heroPhotos }: Props) {
             <ChipTag href="/projects" colour="blueSlate">
               #web
             </ChipTag>
-            <StillChip data={heroWeb} widthClass="w-[2.1em]" />
+            <StillChip data={heroWeb} widthClass="w-[1.7em]" />
           </span>
           site,
         </span>
@@ -105,7 +105,7 @@ export function HeroHeadline({ heroWeb, heroFilm, heroPhotos }: Props) {
             <ChipTag href="/gallery" colour="rose">
               #film
             </ChipTag>
-            <StillChip data={heroFilm} widthClass="w-[2.1em]" />
+            <StillChip data={heroFilm} widthClass="w-[1.7em]" />
           </span>
           film
         </span>
@@ -117,7 +117,7 @@ export function HeroHeadline({ heroWeb, heroFilm, heroPhotos }: Props) {
             <ChipTag href="/gallery" colour="amber">
               #photography
             </ChipTag>
-            <span aria-hidden className={cn(chipFrame, 'w-[2.1em]')}>
+            <span aria-hidden className={cn(chipFrame, 'w-[1.7em]')}>
               <ChipSlides stills={photos} />
             </span>
           </span>
