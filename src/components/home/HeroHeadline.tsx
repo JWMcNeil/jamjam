@@ -83,8 +83,9 @@ export function HeroHeadline({ heroWeb, heroFilm, heroPhotos }: Props) {
 
   return (
     <h1
+      data-rider-lights
       aria-label="I build the site, shoot the film and take the photos."
-      className="text-center text-[clamp(1.5rem,8.2vw,4.75rem)] font-black leading-[1.36] lg:text-left lg:text-[clamp(3.25rem,5.2vw,4.75rem)] tracking-[-0.035em] text-text-heading motion-safe:animate-subtle-fade"
+      className="rider-lit-text text-center text-[clamp(1.5rem,8.2vw,4.75rem)] font-black leading-[1.36] lg:text-left lg:text-[clamp(3.25rem,5.2vw,4.75rem)] tracking-[-0.035em] text-text-heading motion-safe:animate-subtle-fade"
     >
       <Line>
         <Word>I build the</Word>{' '}

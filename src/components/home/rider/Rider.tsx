@@ -71,8 +71,23 @@ export function Rider({ className }: { className?: string }) {
     let introStart: number | null = null
     let introPlaying = false
 
+    // The headline shares the rider's light (see `.rider-lit-text` in globals.css).
+    const litText = still ? null : document.querySelector<HTMLElement>('[data-rider-lights]')
+
+    const lightText = () => {
+      if (!litText) return
+      const rider = canvas.getBoundingClientRect()
+      const text = litText.getBoundingClientRect()
+      const x = rider.left + (1 - light.x / DRAWING.width) * rider.width - text.left
+      const y = rider.top + (light.y / DRAWING.height) * rider.height - text.top
+      litText.style.setProperty('--light-x', `${x.toFixed(1)}px`)
+      litText.style.setProperty('--light-y', `${y.toFixed(1)}px`)
+      litText.style.setProperty('--light-on', strength.toFixed(3))
+    }
+
     const draw = () => {
       if (!ready) return
+      lightText()
       const ratio = Math.min(window.devicePixelRatio || 1, 2)
       const width = Math.round(canvas.clientWidth * ratio)
       const height = Math.round(canvas.clientHeight * ratio)

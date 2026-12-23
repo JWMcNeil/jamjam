@@ -350,3 +350,23 @@ mux-player::part(top) {
     animation: hero-intro-text 600ms ease-out 1800ms backwards;
   }
 }
+
+/* Desktop headline, lit by the same light as the rider. Rider.tsx moves the light and fades it in
+   with --light-on; until then, and without WebGL, the headline keeps its normal colour. */
+@media (width >= 64rem) and (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .rider-lit-text {
+    --light: calc(var(--light-on, 0) * 100%);
+    --rest: color-mix(in oklab, oklch(78% 0 0) var(--light), var(--color-text-heading));
+    --edge: color-mix(in oklab, oklch(86% 0.035 150) var(--light), var(--color-text-heading));
+    --core: color-mix(in oklab, white var(--light), var(--color-text-heading));
+
+    color: transparent;
+    background: radial-gradient(
+      circle 34rem at var(--light-x, 0) var(--light-y, 0),
+      var(--core) 25%,
+      var(--edge) 62%,
+      var(--rest)
+    );
+    background-clip: text;
+  }
+}
