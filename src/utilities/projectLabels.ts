@@ -15,16 +15,9 @@ export const projectTypeHeroLabel: Record<Project['type'], string> = {
   personal: 'Personal',
 }
 
-/** Lowercase lifecycle label for the outlined badge on cards. */
+/** Lowercase lifecycle label beside the status dot. */
 export const projectLifecycleBadgeLabel: Record<Project['lifecycle'], string> = {
   live: 'live',
   archived: 'archived',
-  'in-progress': 'in-progress',
-}
-
-/** Title-case lifecycle for project detail sidebar, e.g. `// status`. */
-export const projectLifecycleDetailLabel: Record<Project['lifecycle'], string> = {
-  live: 'Live',
-  archived: 'Archived',
-  'in-progress': 'In progress',
+  'in-progress': 'in progress',
 }

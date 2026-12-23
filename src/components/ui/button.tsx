@@ -4,95 +4,17 @@ import { type VariantProps, cva } from 'class-variance-authority'
 import Link from 'next/link'
 import * as React from 'react'
 
-export const terminalStyleShellClass =
-  'group inline-flex items-center justify-center gap-x-1.5 whitespace-nowrap rounded-sm font-mono transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50'
+const shellClass =
+  'group relative inline-flex cursor-pointer items-center justify-center gap-x-2 whitespace-nowrap rounded-sm font-mono font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50'
 
-export const arrowMotionClass =
-  'inline-block transition-transform duration-200 ease-out motion-safe:group-hover:translate-x-0.5'
+/** Keeps a finger-sized (44px) touch area around the slimmer boxed buttons. */
+const hitArea = 'after:absolute after:inset-x-0 after:top-1/2 after:h-11 after:-translate-y-1/2'
 
-function arrowClassForVariant(variant: string | null | undefined): string {
-  const v = variant ?? 'outline'
-  if (v === 'accent-bracket') return 'text-text-heading'
-  if (v === 'destructive') return 'text-destructive'
-  if (v === 'solid' || v === 'inverse' || v === 'default' || v === 'secondary') return 'text-text-prompt'
-  return 'text-text-heading'
-}
+const primary = cn('btn-lit-primary', hitArea)
+const secondary = cn('btn-lit-secondary', hitArea)
 
-function promptClassForVariant(variant: string | null | undefined): string {
-  const v = variant ?? 'outline'
-  const muted = v === 'solid' || v === 'inverse' || v === 'default' || v === 'secondary'
-  return muted ? 'text-text-prompt' : 'text-primary'
-}
-
-function labelClassForVariant(variant: string | null | undefined): string {
-  const v = variant ?? 'outline'
-  if (v === 'link') {
-    return 'inline-flex items-center gap-1'
-  }
-  if (v === 'white') {
-    return 'inline-flex items-center gap-1 text-black'
-  }
-  return 'inline-flex items-center gap-1 text-text-heading'
-}
-
-export type TerminalStyleContentProps = {
-  children: React.ReactNode
-  showArrow?: boolean
-  showPrompt?: boolean
-  variant?: string | null
-}
-
-export function TerminalStyleContent({
-  children,
-  showArrow = false,
-  showPrompt = false,
-  variant,
-}: TerminalStyleContentProps) {
-  const v = variant ?? 'outline'
-
-  if (v === 'accent-bracket') {
-    return (
-      <>
-        <span className="text-primary" aria-hidden>
-          [
-        </span>
-        <span className={cn('inline-flex items-center gap-1 text-text-heading')}>{children}</span>
-        <span className="text-primary" aria-hidden>
-          ]
-        </span>
-        {showArrow ? (
-          <span className={cn('text-text-heading', arrowMotionClass)} aria-hidden>
-            {' '}
-            -&gt;
-          </span>
-        ) : null}
-      </>
-    )
-  }
-
-  const promptClass = promptClassForVariant(v)
-  const labelClass = labelClassForVariant(v)
-  const arrowClass = arrowClassForVariant(v)
-
-  return (
-    <>
-      {showPrompt ? (
-        <span className={promptClass} aria-hidden>
-          ${' '}
-        </span>
-      ) : null}
-      <span className={labelClass}>{children}</span>
-      {showArrow ? (
-        <span className={cn(arrowClass, arrowMotionClass)} aria-hidden>
-          {' '}
-          -&gt;
-        </span>
-      ) : null}
-    </>
-  )
-}
-
-const buttonVariants = cva(terminalStyleShellClass, {
+// Variant names match the appearance values already stored in the CMS, so no migration is needed.
+const buttonVariants = cva(shellClass, {
   defaultVariants: {
     size: 'default',
     variant: 'default',
@@ -100,25 +22,41 @@ const buttonVariants = cva(terminalStyleShellClass, {
   variants: {
     size: {
       clear: '',
-      default: 'min-h-9 px-3 py-2 text-sm',
-      icon: 'min-h-9 w-9 shrink-0 p-0',
-      lg: 'min-h-10 px-4 py-2.5 text-base',
-      sm: 'min-h-8 px-2.5 py-1.5 text-xs',
+      default: 'h-8 px-3 text-[13px]',
+      icon: 'size-8 shrink-0 p-0',
+      lg: 'h-[2.375rem] px-4 text-sm',
+      sm: 'h-7 px-2.5 text-xs',
     },
     variant: {
-      default: 'border border-border bg-grey-100 text-text-heading hover:bg-grey-150',
+      default: primary,
       destructive:
         'border border-destructive/40 bg-destructive/10 text-destructive hover:bg-destructive/20',
       ghost: 'border border-transparent bg-transparent text-text-heading hover:bg-card',
-      link: 'h-auto min-h-0 justify-start  bg-transparent p-0 text-primary underline-offset-4 ',
-      outline: 'border border-border bg-page text-text-heading hover:bg-card',
-      secondary: 'border border-border-subtle bg-grey-150 text-text-heading hover:bg-grey-200',
-      miniOutline:
-        'min-h-7 border border-border bg-page px-2 py-1 text-xs text-text-heading hover:bg-card',
-      white: 'border border-border-subtle bg-white text-black hover:bg-grey-150',
+      link: 'h-auto justify-start bg-transparent p-0 font-normal text-primary underline-offset-4',
+      miniOutline: cn(secondary, 'h-7 px-2 text-xs'),
+      outline: secondary,
+      secondary,
+      white: primary,
     },
   },
 })
+
+/** A text arrow that nudges on hover. Boxed buttons carry no arrow; text links can. */
+function ButtonContent({ children, showArrow }: { children: React.ReactNode; showArrow: boolean }) {
+  return (
+    <>
+      {children}
+      {showArrow ? (
+        <span
+          aria-hidden
+          className="inline-block transition-transform duration-200 ease-out motion-safe:group-hover:translate-x-0.5"
+        >
+          -&gt;
+        </span>
+      ) : null}
+    </>
+  )
+}
 
 type NextLinkProps = React.ComponentProps<typeof Link>
 
@@ -156,13 +94,8 @@ const Button: React.FC<ButtonProps> = (props) => {
   const { children, className, showArrow = false, size, variant } = props
 
   if ('asChild' in props && props.asChild) {
-    const child = React.Children.only(children) as React.ReactElement<{
-      children?: React.ReactNode
-      className?: string
-    }>
     const {
       asChild: _asChild,
-      children: _c,
       className: _cl,
       ref,
       showArrow: _sa,
@@ -172,18 +105,11 @@ const Button: React.FC<ButtonProps> = (props) => {
     } = props as ButtonSlotProps
     return (
       <Slot
-        className={cn(buttonVariants({ className, size, variant }))}
+        className={cn(buttonVariants({ size, variant }), className)}
+        data-lit
         ref={ref as React.Ref<HTMLElement>}
         {...slotRest}
-      >
-        {React.cloneElement(child, {
-          children: (
-            <TerminalStyleContent showArrow={showArrow} showPrompt={false} variant={variant}>
-              {child.props.children}
-            </TerminalStyleContent>
-          ),
-        })}
-      </Slot>
+      />
     )
   }
 
@@ -202,12 +128,11 @@ const Button: React.FC<ButtonProps> = (props) => {
       <Link
         ref={ref}
         href={href}
-        className={cn(buttonVariants({ className, size, variant }))}
+        className={cn(buttonVariants({ size, variant }), className)}
+        data-lit
         {...linkRest}
       >
-        <TerminalStyleContent showArrow={showArrow} showPrompt={false} variant={variant}>
-          {children}
-        </TerminalStyleContent>
+        <ButtonContent showArrow={showArrow}>{children}</ButtonContent>
       </Link>
     )
   }
@@ -216,14 +141,13 @@ const Button: React.FC<ButtonProps> = (props) => {
 
   return (
     <button
-      className={cn(buttonVariants({ className, size, variant }))}
+      className={cn(buttonVariants({ size, variant }), className)}
+      data-lit
       ref={ref}
       type={type ?? 'button'}
       {...rest}
     >
-      <TerminalStyleContent showArrow={showArrow} showPrompt={false} variant={variant}>
-        {children}
-      </TerminalStyleContent>
+      <ButtonContent showArrow={showArrow}>{children}</ButtonContent>
     </button>
   )
 }

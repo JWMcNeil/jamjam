@@ -9,6 +9,7 @@ import { SpeedInsights } from '@vercel/speed-insights/next'
 import { SKIP_SEEN_INTRO } from '@/components/home/rider/intro'
 import { Footer } from '@/components/layout/footer/Component'
 import { Header } from '@/components/layout/header/Component'
+import { LitPointer } from '@/components/ui/lit-pointer'
 import { jetbrainsMono, schibstedGrotesk, timelessSans } from '@/lib/fonts'
 import { Providers } from '@/providers'
 import { mergeOpenGraph, TWITTER_HANDLE } from '@/utilities/mergeOpenGraph'
@@ -42,6 +43,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <Header />
             <main className="flex-1">{children}</main>
             <Footer />
+          <LitPointer />
           </div>
         </Providers>
         <Analytics />

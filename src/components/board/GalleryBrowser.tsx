@@ -1,19 +1,22 @@
 'use client'
 
+import { Chip, ChipRow } from '@/components/ui/chip'
 import { useMemo, useState } from 'react'
 
 import type { BoardItem } from '@/payload-types'
 
 import { boardKindHash, gallerySubjectLabel } from '@/lib/board/labels'
 import { isPublicBoardKind } from '@/lib/board/query'
-import { cn } from '@/utilities/ui'
 
 import { BoardGrid } from './BoardGrid'
 
 type Filter = { type: 'kind' | 'subject'; value: string } | null
 
-const chipBase =
-  'cursor-pointer rounded-sm border px-2 py-0.5 font-mono text-xs transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent'
+function matches(item: BoardItem, filter: NonNullable<Filter>): boolean {
+  return filter.type === 'kind'
+    ? item.kind === filter.value
+    : (item.subjects ?? []).includes(filter.value as never)
+}
 
 export function GalleryBrowser({ items }: { items: BoardItem[] }) {
   const [filter, setFilter] = useState<Filter>(null)
@@ -28,9 +31,7 @@ export function GalleryBrowser({ items }: { items: BoardItem[] }) {
   )
 
   const visible = useMemo(() => {
-    if (!filter) return items
-    if (filter.type === 'kind') return items.filter((i) => i.kind === filter.value)
-    return items.filter((i) => (i.subjects ?? []).includes(filter.value as never))
+    return filter ? items.filter((item) => matches(item, filter)) : items
   }, [items, filter])
 
   const chips: { type: 'kind' | 'subject'; value: string; label: string }[] = [
@@ -48,40 +49,24 @@ export function GalleryBrowser({ items }: { items: BoardItem[] }) {
         {visible.length} {visible.length === 1 ? 'item' : 'items'}
       </p>
       {chips.length > 1 ? (
-        <div className="mb-8 flex flex-wrap gap-2" role="group" aria-label="Filter gallery">
-          <button
-            type="button"
-            aria-pressed={filter === null}
-            onClick={() => setFilter(null)}
-            className={cn(
-              chipBase,
-              filter === null
-                ? 'border-accent text-text-heading'
-                : 'border-border text-text-muted hover:text-text-heading',
-            )}
-          >
+        <ChipRow className="mb-6" role="group" aria-label="Filter gallery">
+          <Chip selected={filter === null} count={items.length} onClick={() => setFilter(null)}>
             all
-          </button>
+          </Chip>
           {chips.map((chip) => {
             const active = filter?.type === chip.type && filter.value === chip.value
             return (
-              <button
+              <Chip
                 key={`${chip.type}-${chip.value}`}
-                type="button"
-                aria-pressed={active}
+                selected={active}
+                count={items.filter((item) => matches(item, chip)).length}
                 onClick={() => setFilter(active ? null : { type: chip.type, value: chip.value })}
-                className={cn(
-                  chipBase,
-                  active
-                    ? 'border-accent text-text-heading'
-                    : 'border-border text-text-muted hover:text-text-heading',
-                )}
               >
-                {chip.label}
-              </button>
+                {chip.label.replace(/^#/, '')}
+              </Chip>
             )
           })}
-        </div>
+        </ChipRow>
       ) : (
         <div className="mb-8" />
       )}

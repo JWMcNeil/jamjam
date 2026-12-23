@@ -160,13 +160,6 @@ export default function RoastMyWebsiteUi() {
         <Button
           onClick={runRoast}
           disabled={isLoading || !hasUrl}
-          className={cn(
-            'h-10 rounded-sm border border-border-subtle px-4 py-2 font-mono text-xs whitespace-nowrap',
-            hasUrl
-              ? 'cursor-pointer bg-white text-black hover:bg-grey-150 disabled:pointer-events-auto disabled:cursor-wait disabled:opacity-100'
-              : 'cursor-not-allowed bg-grey-150 text-text-muted opacity-80 disabled:pointer-events-auto disabled:cursor-not-allowed disabled:opacity-80 disabled:bg-grey-150 disabled:text-text-muted',
-          )}
-          variant="white"
         >
           {isLoading ? 'Roasting...' : 'Roast it'}
         </Button>

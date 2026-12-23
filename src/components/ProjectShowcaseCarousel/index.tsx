@@ -1,5 +1,7 @@
 'use client'
 
+import { Button } from '@/components/ui/button'
+import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { Media } from '@/components/Media'
 import { cn } from '@/utilities/ui'
 import { getMediaUrl } from '@/utilities/getMediaUrl'
@@ -148,14 +150,14 @@ export const ProjectShowcaseCarousel: React.FC<Props> = ({ slides, className }) 
           role="group"
           aria-label="Project screenshots"
         >
-          <button
-            type="button"
-            className="shrink-0 px-1 py-1 hover:text-text-heading focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-border rounded cursor-pointer"
+          <Button
+            size="icon"
+            variant="outline"
             aria-label="Previous screenshot"
             onClick={() => go(-1)}
           >
-            &lt;
-          </button>
+            <ChevronLeft aria-hidden className="size-4" />
+          </Button>
 
           <div className="flex-1 h-px bg-divider relative min-w-0" aria-hidden>
             <div
@@ -167,14 +169,14 @@ export const ProjectShowcaseCarousel: React.FC<Props> = ({ slides, className }) 
             />
           </div>
 
-          <button
-            type="button"
-            className="shrink-0 px-1 py-1 hover:text-text-heading focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-border rounded cursor-pointer"
+          <Button
+            size="icon"
+            variant="outline"
             aria-label="Next screenshot"
             onClick={() => go(1)}
           >
-            &gt;
-          </button>
+            <ChevronRight aria-hidden className="size-4" />
+          </Button>
         </div>
       </div>
     </>

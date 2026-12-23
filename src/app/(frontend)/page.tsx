@@ -93,12 +93,9 @@ export default async function HomePage() {
           ) : null}
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3 lg:justify-start">
             <Button href="/contact" variant="default" size="lg">
-              <span aria-hidden className="text-text-prompt">
-                $
-              </span>{' '}
               say hello
             </Button>
-            <Button href="/what-i-do" variant="outline" size="lg" showArrow>
+            <Button href="/what-i-do" variant="outline" size="lg">
               what I do
             </Button>
           </div>

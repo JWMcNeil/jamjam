@@ -4,10 +4,8 @@ import React from 'react'
 import type { Media as MediaType, Project } from '@/payload-types'
 
 import { Media } from '@/components/Media'
-import {
-  projectLifecycleBadgeLabel,
-  projectTypePrompt,
-} from '@/utilities/projectLabels'
+import { Status } from '@/components/ui/status'
+import { projectTypePrompt } from '@/utilities/projectLabels'
 import { tagPillClasses } from '@/utilities/tagPillClasses'
 import { cn } from '@/utilities/ui'
 
@@ -51,9 +49,7 @@ export const ProjectCard: React.FC<{
         <div className="flex flex-1 flex-col gap-3 p-4 md:p-5">
           <div className="flex items-start justify-between gap-3">
             <span className="font-mono text-sm text-text-prompt">{projectTypePrompt[type]}</span>
-            <span className="shrink-0 rounded-md border border-border px-2 py-0.5 font-mono text-xs text-text-prompt tabular-nums">
-              {projectLifecycleBadgeLabel[lifecycle]}
-            </span>
+            <Status lifecycle={lifecycle} />
           </div>
           <h2 className="text-lg font-semibold leading-snug text-text-heading group-hover:text-text-primary md:text-xl">
             {title}

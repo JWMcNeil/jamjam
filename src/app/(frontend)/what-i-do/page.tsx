@@ -112,9 +112,6 @@ export default async function WhatIDoPage() {
           <p className="mt-5 max-w-xl text-pretty text-lg text-text-secondary md:text-xl">{lede}</p>
           <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3">
             <Button href={closingCtaHref} variant="default" size="lg">
-              <span aria-hidden className="text-text-prompt">
-                $
-              </span>{' '}
               {closingCtaLabel}
             </Button>
             <p className="flex items-center gap-x-1 font-mono text-sm text-accent">
@@ -208,9 +205,6 @@ export default async function WhatIDoPage() {
           </a>
         </div>
         <Button href={closingCtaHref} variant="default" size="lg">
-          <span aria-hidden className="text-text-prompt">
-            $
-          </span>{' '}
           {closingCtaLabel}
         </Button>
       </section>

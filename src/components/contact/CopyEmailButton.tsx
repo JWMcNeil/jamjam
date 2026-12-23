@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from 'react'
 
-import { TerminalButton } from '@/components/ui/terminal-button'
+import { Button } from '@/components/ui/button'
 
 export function CopyEmailButton({ email }: { email: string }) {
   const [status, setStatus] = useState<'idle' | 'copied' | 'failed'>('idle')
@@ -23,16 +23,10 @@ export function CopyEmailButton({ email }: { email: string }) {
   }
 
   return (
-    <TerminalButton
-      variant="outline"
-      showPrompt={false}
-      showArrow={false}
-      className="cursor-pointer"
-      onClick={copy}
-    >
+    <Button variant="outline" onClick={copy}>
       <span aria-live="polite">
         {status === 'copied' ? 'copied' : status === 'failed' ? 'could not copy' : 'copy address'}
       </span>
-    </TerminalButton>
+    </Button>
   )
 }

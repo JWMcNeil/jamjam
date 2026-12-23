@@ -8,10 +8,10 @@ import configPromise from '@payload-config'
 import { extractLexicalHeadings } from '@/utilities/extractLexicalHeadings'
 import { getNextPublishedProject } from '@/utilities/getNextPublishedProject'
 import {
-  projectLifecycleDetailLabel,
   projectTypeHeroLabel,
 } from '@/utilities/projectLabels'
 import { Button } from '@/components/ui/button'
+import { Status } from '@/components/ui/status'
 import { tagPillClasses } from '@/utilities/tagPillClasses'
 import { getPayload } from 'payload'
 import { draftMode } from 'next/headers'
@@ -111,7 +111,7 @@ export default async function ProjectPage({ params: paramsPromise }: Args) {
                 variant="outline"
                 size="default"
               >
-                $ view code →
+                view code
               </Button>
             ) : null}
           </div>
@@ -183,7 +183,7 @@ export default async function ProjectPage({ params: paramsPromise }: Args) {
             </div>
             <div>
               <p className="mb-1 text-xs text-text-muted">// status</p>
-              <p className="text-text-primary">{projectLifecycleDetailLabel[project.lifecycle]}</p>
+              <Status lifecycle={project.lifecycle} className="text-sm" />
             </div>
             {project.role?.trim() ? (
               <div>
