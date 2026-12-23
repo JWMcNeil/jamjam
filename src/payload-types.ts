@@ -705,7 +705,7 @@ export interface BoardItem {
   _status?: ('draft' | 'published') | null;
 }
 /**
- * Standalone pages. Today the only layout is /what-i-do (slug "what-i-do"): heading, lede, reel, capability rows and closing block. The portrait, bio and status in the aside come from Identity > About.
+ * Standalone pages. Today the only layout is /what-i-do (slug "what-i-do"): heading, lede, reel, capability rows and closing block. The portrait, bio and status come from Identity > About.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "pages".
@@ -721,11 +721,11 @@ export interface Page {
    */
   lede?: string | null;
   /**
-   * The reel clip (Mux). Plays muted and looped under the heading.
+   * The reel clip (Mux). Plays muted beside the intro.
    */
   reelVideo?: (number | null) | MuxVideo;
   /**
-   * Poster still shown before the clip loads and under reduced motion. Crop wide (about 21:9).
+   * Poster still shown before the clip loads and under reduced motion. Crop to 16:9.
    */
   reelPoster?: (number | null) | Media;
   /**
@@ -754,7 +754,7 @@ export interface Page {
          */
         line?: string | null;
         /**
-         * The paragraph shown when the row is open.
+         * Shown when the row is open. Leave a blank line between paragraphs.
          */
         body?: string | null;
         /**
@@ -766,14 +766,14 @@ export interface Page {
          */
         openByDefault?: boolean | null;
         /**
-         * Up to three stills or clips shown when the row is open. The first also follows the cursor on hover.
+         * Up to three stills or clips listed when the row is open. Media used in a published Project or Gallery item links to it and takes its title.
          */
         proof?:
           | {
               slideType: 'media' | 'mux';
               image?: (number | null) | Media;
               /**
-               * Short clip. Plays muted and looped when the row is open; previews on hover when closed.
+               * Short clip. Previews on hover.
                */
               video?: (number | null) | MuxVideo;
               /**

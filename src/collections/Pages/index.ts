@@ -35,7 +35,7 @@ export const Pages: CollectionConfig<'pages'> = {
   admin: {
     group: 'Content',
     description:
-      'Standalone pages. Today the only layout is /what-i-do (slug "what-i-do"): heading, lede, reel, capability rows and closing block. The portrait, bio and status in the aside come from Identity > About.',
+      'Standalone pages. Today the only layout is /what-i-do (slug "what-i-do"): heading, lede, reel, capability rows and closing block. The portrait, bio and status come from Identity > About.',
     defaultColumns: ['title', 'slug', 'updatedAt'],
     livePreview: {
       url: ({ data }) =>
@@ -81,7 +81,7 @@ export const Pages: CollectionConfig<'pages'> = {
                   type: 'relationship',
                   relationTo: 'mux-video',
                   admin: {
-                    description: 'The reel clip (Mux). Plays muted and looped under the heading.',
+                    description: 'The reel clip (Mux). Plays muted beside the intro.',
                   },
                 },
                 {
@@ -90,7 +90,7 @@ export const Pages: CollectionConfig<'pages'> = {
                   relationTo: 'media',
                   admin: {
                     description:
-                      'Poster still shown before the clip loads and under reduced motion. Crop wide (about 21:9).',
+                      'Poster still shown before the clip loads and under reduced motion. Crop to 16:9.',
                   },
                 },
                 {
@@ -142,7 +142,7 @@ export const Pages: CollectionConfig<'pages'> = {
                 {
                   name: 'body',
                   type: 'textarea',
-                  admin: { description: 'The paragraph shown when the row is open.' },
+                  admin: { description: 'Shown when the row is open. Leave a blank line between paragraphs.' },
                 },
                 {
                   name: 'tags',
@@ -162,7 +162,7 @@ export const Pages: CollectionConfig<'pages'> = {
                   labels: { singular: 'Proof item', plural: 'Proof items' },
                   admin: {
                     description:
-                      'Up to three stills or clips shown when the row is open. The first also follows the cursor on hover.',
+                      'Up to three stills or clips listed when the row is open. Media used in a published Project or Gallery item links to it and takes its title.',
                   },
                   validate: (rows: unknown) => {
                     if (!rows || !Array.isArray(rows)) return true
@@ -202,7 +202,7 @@ export const Pages: CollectionConfig<'pages'> = {
                       relationTo: 'mux-video',
                       admin: {
                         description:
-                          'Short clip. Plays muted and looped when the row is open; previews on hover when closed.',
+                          'Short clip. Previews on hover.',
                         condition: (_, siblingData) => siblingData?.slideType === 'mux',
                       },
                     },

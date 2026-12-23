@@ -24,7 +24,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const siteSettings = (await getCachedGlobal('site-settings', 0)()) as SiteSetting
   const description =
     siteSettings.aboutBio?.trim() ||
-    'Web developer, photographer and filmmaker in north-east Victoria. Sites, AI tools and footage, mostly for motorcycles and cars. Open to freelance and full-time.'
+    'Web developer, photographer and filmmaker in north-east Victoria. I build sites and AI tools, and shoot the photos and footage that go with them. Open to freelance and full-time.'
 
   return pageMeta({
     path: '/',

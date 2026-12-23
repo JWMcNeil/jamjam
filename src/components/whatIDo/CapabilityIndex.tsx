@@ -1,189 +1,155 @@
 'use client'
 
-import dynamic from 'next/dynamic'
-import { useEffect, useRef, useState } from 'react'
+import Link from 'next/link'
+import { ChevronDownIcon } from '@heroicons/react/24/outline'
+import { useState } from 'react'
 
+import { TileHoverPreview } from '@/components/board/TileHoverPreview'
 import { ImageMedia } from '@/components/Media/ImageMedia'
 import type { CapabilityRow, ProofItem } from '@/lib/whatIDo'
 import { cn } from '@/utilities/ui'
 
-const MuxPlayer = dynamic(() => import('@mux/mux-player-react'), { ssr: false })
+/** One piece of real work: a small still, what it is, and a link when it has its own page. */
+function ProofEntry({ item }: { item: ProofItem }) {
+  const content = (
+    <>
+      <TileHoverPreview
+        gifUrl={item.gifUrl}
+        className="aspect-[4/3] w-24 shrink-0 overflow-hidden rounded-sm border border-border bg-divider sm:w-32"
+      >
+        {item.still ? (
+          <ImageMedia
+            resource={item.still}
+            fill
+            pictureClassName="absolute inset-0 block h-full w-full"
+            imgClassName="h-full w-full object-cover object-top"
+            size="128px"
+            alt=""
+          />
+        ) : item.posterUrl ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={item.posterUrl}
+            alt=""
+            className="absolute inset-0 h-full w-full object-cover"
+          />
+        ) : null}
+      </TileHoverPreview>
+      <span className="min-w-0">
+        <span
+          className={cn(
+            'block text-pretty font-sans font-bold leading-snug text-text-heading',
+            item.work && 'underline-offset-4 group-hover:underline',
+          )}
+        >
+          {item.title}
+        </span>
+        {item.work?.line ? (
+          <span className="mt-1 line-clamp-2 block text-pretty text-sm text-text-secondary">
+            {item.work.line}
+          </span>
+        ) : null}
+        {item.work?.detail ? (
+          <span className="mt-1.5 block font-mono text-xs text-text-muted">{item.work.detail}</span>
+        ) : null}
+      </span>
+    </>
+  )
 
-const PREVIEW_W = 260
+  if (!item.work) return <div className="flex items-start gap-4">{content}</div>
 
-/** A still, or a video's poster, filling its frame. */
-function ProofStill({ item, size }: { item: ProofItem; size: string }) {
-  if (item.still) {
-    return (
-      <ImageMedia
-        resource={item.still}
-        fill
-        pictureClassName="absolute inset-0 block h-full w-full"
-        imgClassName="h-full w-full object-cover"
-        size={size}
-        alt=""
-      />
-    )
-  }
-  if (item.posterUrl) {
-    // eslint-disable-next-line @next/next/no-img-element
-    return <img src={item.posterUrl} alt="" className="absolute inset-0 h-full w-full object-cover" />
-  }
-  return null
-}
-
-function ProofFrame({ item, active, motionOk }: { item: ProofItem; active: boolean; motionOk: boolean }) {
   return (
-    <div className="relative aspect-[16/10] overflow-hidden rounded-sm border border-border bg-divider">
-      <ProofStill item={item} size="(min-width: 768px) 30vw, 90vw" />
-      {item.kind === 'video' && item.playbackId && active && motionOk ? (
-        <MuxPlayer
-          playbackId={item.playbackId}
-          poster={item.posterUrl ?? undefined}
-          streamType="on-demand"
-          autoPlay="muted"
-          loop
-          muted
-          playsInline
-          accentColor="hsl(127.66, 19.34%, 47.65%)"
-          className="absolute inset-0 h-full w-full [&::part(media)]:object-cover"
-        />
-      ) : null}
-    </div>
+    <Link
+      href={item.work.href}
+      className="group flex items-start gap-4 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
+    >
+      {content}
+    </Link>
   )
 }
 
 /**
- * Terminal-style index of what Jamie does. One row open at a time. On hover-capable pointers a
- * closed row shows a small media preview that follows the cursor; open rows never do. Videos play
- * (muted, looped) only while their row is open, and never under reduced motion.
+ * Index of what Jamie does, one row open at a time. An open row explains the work on the left and
+ * lists real examples on the right. Closed panels are inert, so their links stay out of tab order.
  */
 export function CapabilityIndex({ rows }: { rows: CapabilityRow[] }) {
   const [openId, setOpenId] = useState<string | null>(rows.find((r) => r.open)?.id ?? null)
-  const [hoverId, setHoverId] = useState<string | null>(null)
-  const [motionOk, setMotionOk] = useState(false)
-  const previewRef = useRef<HTMLDivElement>(null)
-  const canHover = useRef(false)
-
-  useEffect(() => {
-    canHover.current = window.matchMedia('(hover: hover)').matches
-    setMotionOk(!window.matchMedia('(prefers-reduced-motion: reduce)').matches)
-  }, [])
-
-  const move = (event: React.MouseEvent) => {
-    const el = previewRef.current
-    if (!el) return
-    el.style.transform = `translate(${event.clientX + 24}px, ${event.clientY - 90}px)`
-  }
-
-  const hovered = rows.find((r) => r.id === hoverId && r.id !== openId)
-  const previewItem = hovered?.proof[0] ?? null
-  const previewGif = previewItem?.gifUrl && motionOk ? previewItem.gifUrl : null
 
   return (
-    <>
-      <ul className="border-t border-border">
-        {rows.map((row, index) => {
-          const isOpen = row.id === openId
-          const panelId = `capability-${row.id}`
-          return (
-            <li key={row.id} className="border-b border-border">
+    <ul className="border-t border-border">
+      {rows.map((row) => {
+        const isOpen = row.id === openId
+        const panelId = `capability-${row.id}`
+        const headingId = `${panelId}-heading`
+        return (
+          <li key={row.id} className="border-b border-border">
+            <h3>
               <button
                 type="button"
+                id={headingId}
                 aria-expanded={isOpen}
                 aria-controls={panelId}
-                onClick={() => {
-                  setOpenId(isOpen ? null : row.id)
-                  setHoverId(null)
-                }}
-                onMouseEnter={() => canHover.current && setHoverId(row.id)}
-                onMouseLeave={() => setHoverId(null)}
-                onMouseMove={move}
-                className="group grid w-full cursor-pointer grid-cols-[2rem_minmax(0,1fr)_1.5rem] items-baseline gap-4 px-1 py-5 text-left font-mono focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent md:grid-cols-[3rem_clamp(11rem,21vw,18.5rem)_minmax(0,1fr)_1.5rem]"
+                onClick={() => setOpenId(isOpen ? null : row.id)}
+                className="group grid w-full cursor-pointer grid-cols-[minmax(0,1fr)_1.25rem] items-center gap-x-8 py-5 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)_1.25rem]"
               >
-                <span className="text-xs text-text-muted">{String(index + 1).padStart(2, '0')}</span>
-                <span
-                  className={cn(
-                    'font-sans text-[clamp(1.8rem,3.4vw,3rem)] font-black leading-none tracking-[-0.03em] transition-colors',
-                    isOpen ? 'text-white' : 'text-text-heading group-hover:text-white',
-                  )}
-                >
+                <span className="text-[clamp(1.8rem,3.4vw,2.75rem)] font-black leading-none tracking-[-0.03em] text-text-heading transition-colors group-hover:text-white">
                   {row.name}
                 </span>
-                <span className="hidden text-sm text-text-muted transition-colors group-hover:text-text-secondary md:block">
+                <span className="col-start-1 row-start-2 mt-2 text-text-secondary md:col-start-2 md:row-start-1 md:mt-0 md:text-lg">
                   {row.line}
                 </span>
-                <span
+                <ChevronDownIcon
                   aria-hidden
                   className={cn(
-                    'text-text-muted transition-transform duration-200 ease-out motion-reduce:transition-none',
-                    isOpen ? 'rotate-90' : 'group-hover:translate-x-0.5 group-hover:text-primary',
+                    'col-start-2 row-start-1 h-5 w-5 text-text-muted transition-transform duration-200 ease-out group-hover:text-text-heading motion-reduce:transition-none md:col-start-3',
+                    isOpen && 'rotate-180',
                   )}
-                >
-                  →
-                </span>
+                />
               </button>
+            </h3>
 
-              <div
-                id={panelId}
-                role="region"
-                aria-label={row.name}
-                className={cn(
-                  'grid transition-[grid-template-rows] duration-300 ease-out motion-reduce:transition-none',
-                  isOpen ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]',
-                )}
-              >
-                <div className="overflow-hidden">
-                  <div className="pb-6 pl-9 pr-1 md:pl-[3.25rem]">
-                    {row.line ? (
-                      <p className="mb-3 font-mono text-sm text-text-muted md:hidden">{row.line}</p>
-                    ) : null}
-                    {row.body ? (
-                      <p className="max-w-2xl text-pretty text-text-secondary">{row.body}</p>
-                    ) : null}
+            <div
+              id={panelId}
+              role="region"
+              aria-labelledby={headingId}
+              inert={!isOpen}
+              className={cn(
+                'grid transition-[grid-template-rows] duration-300 ease-out motion-reduce:transition-none',
+                isOpen ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]',
+              )}
+            >
+              <div className="-mx-2 overflow-hidden px-2">
+                <div className="grid gap-x-8 gap-y-8 pb-10 pt-2 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)_1.25rem]">
+                  <div className="max-w-[60ch]">
+                    {row.body
+                      .split(/\n\s*\n/)
+                      .filter(Boolean)
+                      .map((paragraph, i) => (
+                        <p key={i} className="mt-4 text-pretty text-text-primary first:mt-0">
+                          {paragraph}
+                        </p>
+                      ))}
                     {row.tags.length > 0 ? (
-                      <p className="mt-3 font-mono text-xs text-text-muted">
-                        {row.tags.map((t) => `#${t}`).join(' · ')}
+                      <p className="mt-5 font-mono text-xs leading-relaxed text-text-muted">
+                        {row.tags.map((t) => `#${t}`).join(' ')}
                       </p>
                     ) : null}
-                    {row.proof.length > 0 ? (
-                      <div
-                        className={cn(
-                          'mt-4 grid grid-cols-1 gap-3',
-                          row.proof.length >= 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2',
-                        )}
-                      >
-                        {row.proof.map((item) => (
-                          <ProofFrame key={item.id} item={item} active={isOpen} motionOk={motionOk} />
-                        ))}
-                      </div>
-                    ) : null}
                   </div>
+                  {row.proof.length > 0 ? (
+                    <ul className="space-y-5">
+                      {row.proof.map((item) => (
+                        <li key={item.id}>
+                          <ProofEntry item={item} />
+                        </li>
+                      ))}
+                    </ul>
+                  ) : null}
                 </div>
               </div>
-            </li>
-          )
-        })}
-      </ul>
-
-      <div
-        ref={previewRef}
-        aria-hidden
-        style={{ width: PREVIEW_W, transform: 'translate(-9999px, -9999px)' }}
-        className={cn(
-          'pointer-events-none fixed left-0 top-0 z-modal aspect-[4/3] overflow-hidden rounded-sm border border-border bg-card transition-opacity duration-150',
-          previewItem ? 'opacity-100' : 'opacity-0',
-        )}
-      >
-        {previewItem ? (
-          previewGif ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={previewGif} alt="" className="absolute inset-0 h-full w-full object-cover" />
-          ) : (
-            <ProofStill item={previewItem} size="260px" />
-          )
-        ) : null}
-      </div>
-    </>
+            </div>
+          </li>
+        )
+      })}
+    </ul>
   )
 }
