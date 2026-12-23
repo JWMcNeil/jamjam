@@ -4,7 +4,7 @@ import { About } from '@/components/About'
 import { LatestPosts } from '@/components/LatestPosts'
 import { HeroHeadline } from '@/components/home/HeroHeadline'
 import { Rider } from '@/components/home/rider/Rider'
-import { RIDER_TEXTURE, SKIP_SEEN_INTRO } from '@/components/home/rider/intro'
+import { RIDER_TEXTURE } from '@/components/home/rider/intro'
 import { FeaturedWork } from '@/components/home/FeaturedWork'
 import { Button } from '@/components/ui/button'
 import type { SiteSetting } from '@/payload-types'
@@ -80,7 +80,6 @@ export default async function HomePage() {
       <JsonLd data={jsonLdForWebsite(siteSettings)} />
       {/* Hero */}
       <section className="relative flex flex-col items-center pt-10 text-center lg:min-h-[min(820px,calc(100svh-5.5rem))] lg:items-start lg:justify-center lg:py-12 lg:text-left">
-        <script dangerouslySetInnerHTML={{ __html: SKIP_SEEN_INTRO }} />
         <div className="hero-intro-text relative z-10">
           <HeroHeadline
             heroWeb={siteSettings.heroWeb}
