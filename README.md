@@ -4,7 +4,7 @@ The source for [jamjam.dev](https://jamjam.dev), my personal portfolio and blog.
 
 ## Hi, I'm Jamie
 
-I'm a web developer, photographer and filmmaker in north-east Victoria, Australia. I build sites and AI tools, shoot the photos and footage that go with them, and lean towards motorcycles and cars. I'm open to freelance and full-time work.
+I'm a web developer, photographer and filmmaker in north-east Victoria, Australia. I build sites and AI tools, and shoot the photos and footage that go with them. I'm open to freelance and full-time work.
 
 This site is meant to show all of that in one place, rather than a web portfolio over here and a photography one over there. If you're reading the code to see how I work, the site itself is the best summary. If you'd rather just say hello, use the contact page on the site.
 

@@ -225,7 +225,7 @@ export const SiteSettings: GlobalConfig = {
               type: 'textarea',
               required: true,
               defaultValue:
-                'Web developer, photographer and filmmaker in north-east Victoria. I build sites and AI tools, shoot the photos and footage that go with them, and lean towards motorcycles and cars. Open to freelance and full-time.',
+                'Web developer, photographer and filmmaker in north-east Victoria. I build sites and AI tools, and shoot the photos and footage that go with them. Open to freelance and full-time.',
               admin: {
                 description: 'Supporting paragraph below the headline.',
               },

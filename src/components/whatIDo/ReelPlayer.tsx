@@ -72,14 +72,14 @@ export function ReelPlayer({
   }
 
   return (
-    <div ref={frameRef} className="relative aspect-[21/9] bg-page">
+    <div ref={frameRef} className="relative aspect-video bg-page">
       {poster ? (
         <ImageMedia
           resource={poster}
           fill
           pictureClassName="absolute inset-0 block h-full w-full"
           imgClassName="h-full w-full object-cover"
-          size="(min-width: 1280px) 1200px, 100vw"
+          size="(min-width: 1024px) 560px, 100vw"
           priority
           alt=""
         />
