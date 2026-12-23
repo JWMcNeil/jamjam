@@ -13,13 +13,12 @@ export function ResetToolButton({ toolSlug }: ResetToolButtonProps) {
       type="button"
       variant="outline"
       size="sm"
-      className="h-8 rounded-sm px-3 font-mono text-[10px] uppercase cursor-pointer"
       onClick={() => {
         clearToolSessionState(toolSlug)
         window.location.reload()
       }}
     >
-      Reset
+      reset
     </Button>
   )
 }

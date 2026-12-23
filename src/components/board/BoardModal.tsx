@@ -1,5 +1,6 @@
 'use client'
 
+import { Button } from '@/components/ui/button'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import dynamic from 'next/dynamic'
@@ -140,22 +141,24 @@ export function BoardModal({ item, closeMode }: { item: BoardItem; closeMode: Cl
 
           {!playback.playbackId && layout === 'carousel' && slides.length > 1 ? (
             <div className="pointer-events-none absolute inset-y-0 flex w-full items-center justify-between px-2">
-              <button
-                type="button"
+              <Button
+                size="icon"
+                variant="outline"
                 aria-label="Previous still"
                 onClick={() => step(-1)}
-                className="pointer-events-auto cursor-pointer rounded-sm border border-border bg-page/80 px-2 py-1 font-mono text-xs text-text-heading transition-colors hover:bg-card"
+                className="pointer-events-auto"
               >
                 <ChevronLeft className="size-4" strokeWidth={2} />
-              </button>
-              <button
-                type="button"
+              </Button>
+              <Button
+                size="icon"
+                variant="outline"
                 aria-label="Next still"
                 onClick={() => step(1)}
-                className="pointer-events-auto cursor-pointer rounded-sm border border-border bg-page/80 px-2 py-1 font-mono text-xs text-text-heading transition-colors hover:bg-card"
+                className="pointer-events-auto"
               >
                 <ChevronRight className="size-4" strokeWidth={2} />
-              </button>
+              </Button>
             </div>
           ) : null}
 

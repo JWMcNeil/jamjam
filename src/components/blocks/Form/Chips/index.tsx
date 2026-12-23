@@ -3,7 +3,7 @@
 import type { Control, FieldErrorsImpl } from 'react-hook-form'
 
 import { Controller } from 'react-hook-form'
-import { cn } from '@/utilities/ui'
+import { Chip } from '@/components/ui/chip'
 import React from 'react'
 import { getIcon } from '@/utilities/icons'
 
@@ -56,42 +56,20 @@ export const Chips: React.FC<ChipsField> = ({
           }
 
           return (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            <div className="flex flex-wrap gap-x-2 gap-y-3">
               {options?.map((option) => {
-                const isSelected = selectedValues.includes(option.icon)
                 const IconComponent = getIcon(option.icon)
 
                 return (
-                  <button
+                  <Chip
                     key={option.icon}
-                    type="button"
+                    size="choice"
+                    selected={selectedValues.includes(option.icon)}
+                    icon={IconComponent ? <IconComponent aria-hidden className="size-3.5" /> : null}
                     onClick={() => toggleValue(option.icon)}
-                    className={cn(
-                      'flex items-center justify-center gap-2 px-4 py-3.5 rounded-lg border transition-all duration-200',
-                      'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
-                      'hover:scale-[1.02] active:scale-[0.98]',
-                      isSelected
-                        ? 'bg-foreground text-background border-foreground'
-                        : 'bg-card/50 text-foreground border-border hover:bg-card hover:border-ring/50 hover:shadow-sm',
-                    )}
                   >
-                    {IconComponent && (
-                      <IconComponent
-                        className={cn(
-                          'h-5 w-5 shrink-0 transition-colors',
-                          isSelected ? 'text-background' : 'text-muted-foreground',
-                        )}
-                      />
-                    )}
-                    <span
-                      className={cn(
-                        'text-sm font-medium',
-                        isSelected ? 'text-background' : 'text-foreground',
-                      )}
-                    >
-                      {option.label}
-                    </span>
-                  </button>
+                    {option.label}
+                  </Chip>
                 )
               })}
             </div>

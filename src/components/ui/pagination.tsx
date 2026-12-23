@@ -32,6 +32,7 @@ type PaginationLinkProps = {
 const PaginationLink = ({ className, isActive, size = 'icon', ...props }: PaginationLinkProps) => (
   <button
     aria-current={isActive ? 'page' : undefined}
+    data-lit
     className={cn(
       buttonVariants({
         size,

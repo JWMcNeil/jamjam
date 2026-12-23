@@ -1,5 +1,6 @@
 'use client'
 
+import { Chip, ChipRow } from '@/components/ui/chip'
 import type { Post } from '@/payload-types'
 import { formatPostListDate } from '@/utilities/formatPostListDate'
 import { formatPostPinnedMonthYear } from '@/utilities/formatPostPinnedMonthYear'
@@ -40,11 +41,6 @@ function sortByPublishedDesc(a: PostsIndexItem, b: PostsIndexItem): number {
   return tb - ta
 }
 
-const pillBase =
-  'cursor-pointer rounded-md border px-3 py-1.5 font-mono text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent'
-const pillInactive = 'border-border bg-page text-text-heading hover:bg-card-hover'
-const pillActive = 'border-border-subtle bg-grey-150 text-text-heading hover:bg-grey-250'
-
 export const PostsIndexView: React.FC<{
   posts: PostsIndexItem[]
 }> = ({ posts }) => {
@@ -68,30 +64,28 @@ export const PostsIndexView: React.FC<{
 
   return (
     <>
-      <div className="mb-6 flex flex-wrap gap-2" role="toolbar" aria-label="Filter by tag">
-        <button
-          type="button"
-          aria-pressed={selectedTagId === null}
-          className={cn(pillBase, selectedTagId === null ? pillActive : pillInactive)}
+      <ChipRow className="mb-4" role="group" aria-label="Filter by tag">
+        <Chip
+          selected={selectedTagId === null}
+          count={posts.length}
           onClick={() => setSelectedTagId(null)}
         >
           all
-        </button>
+        </Chip>
         {tagOptions.map((tag) => {
           const active = selectedTagId === tag.id
           return (
-            <button
+            <Chip
               key={tag.id}
-              type="button"
-              aria-pressed={active}
-              className={cn(pillBase, active ? pillActive : pillInactive)}
-              onClick={() => setSelectedTagId(tag.id)}
+              selected={active}
+              count={posts.filter((item) => postHasTag(item, tag.id)).length}
+              onClick={() => setSelectedTagId(active ? null : tag.id)}
             >
-              #{tag.label}
-            </button>
+              {tag.label}
+            </Chip>
           )
         })}
-      </div>
+      </ChipRow>
 
       {pinned.length > 0 ? (
         <div className="mb-12">

@@ -6,7 +6,7 @@ import { ImageMedia } from '@/components/Media/ImageMedia'
 import { isMedia } from '@/lib/board/media'
 import { boardVideoGifUrl, isMuxVideo } from '@/lib/board/video'
 import type { Media, MuxVideo, SiteSetting, Tag } from '@/payload-types'
-import { tagPillClasses } from '@/utilities/tagPillClasses'
+import { tagLinkClasses } from '@/utilities/tagPillClasses'
 import { cn } from '@/utilities/ui'
 
 import { ChipSlides } from './ChipSlides'
@@ -38,7 +38,7 @@ function ChipTag({
     <Link
       href={href}
       className={cn(
-        tagPillClasses(colour),
+        tagLinkClasses(colour),
         'absolute left-1.5 top-[-0.12em] z-10 max-md:hidden leading-none tracking-normal transition-colors hover:text-text-heading focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
       )}
     >

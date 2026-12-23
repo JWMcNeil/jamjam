@@ -72,24 +72,23 @@ spacing:
   card-padding: "1rem"
   card-padding-md: "1.25rem"
 components:
-  button-outline:
+  button-primary:
+    backgroundColor: "oklch(88% 0.035 150)"
+    textColor: "{colors.page}"
+    rounded: "{rounded.sm}"
+    height: "2rem"
+  button-secondary:
     backgroundColor: "{colors.page}"
     textColor: "{colors.text-heading}"
     rounded: "{rounded.sm}"
-    padding: "0.5rem 0.75rem"
-  button-outline-hover:
-    backgroundColor: "{colors.card}"
-    textColor: "{colors.text-heading}"
-    rounded: "{rounded.sm}"
-    padding: "0.5rem 0.75rem"
-  button-default:
-    backgroundColor: "#222222"
-    textColor: "{colors.text-heading}"
-    rounded: "{rounded.sm}"
-    padding: "0.5rem 0.75rem"
-  tag-pill:
-    backgroundColor: "{colors.muted}"
-    textColor: "{colors.text-nav}"
+    height: "2rem"
+  chip:
+    textColor: "{colors.text-secondary}"
+    rounded: "9999px"
+    height: "1.75rem"
+  tag:
+    textColor: "tag colour"
+    backgroundColor: "14% tag colour"
     rounded: "{rounded.sm}"
     padding: "0.125rem 0.5rem"
   input-default:
@@ -108,7 +107,7 @@ components:
 
 jamjam.dev reads like a developer's workspace after hours: dark surfaces, green accent glow, mono prompts that wink without cosplay. The system is brand-register work where personality is the product; hiring visitors should feel Jamie's craft and humor before they read a project list. Density is moderate: generous hero type, tight mono labels, bordered containers instead of floating card shadows.
 
-The aesthetic is committed, not hedged. Near-black backgrounds carry the page; green accent appears on links, status, selection, and focus rings. Terminal metaphors (`jamjam:~$`, `// section`, `$` button prefixes) are voice, used where they add wayfinding or delight.
+The aesthetic is committed, not hedged. Near-black backgrounds carry the page; green accent appears on links, status, selection, and focus rings. Terminal metaphors (`jamjam:~$`, `// section`) are voice, used where they add wayfinding or delight.
 
 This system explicitly rejects generic SaaS landing pages (cream backgrounds, hero metrics, identical feature grids), template portfolios (Inter stacks, purple gradients, repeated icon-card grids), and corporate brochures (stock photography, buzzword copy).
 
@@ -196,21 +195,35 @@ No shadow scale is defined. Interactive depth uses border + background shift onl
 
 ## Components
 
+**One job, one shape.** Buttons act, chips filter or select, tags describe, status reports. Only buttons and chips are outlined or solid, because only they can be pressed.
+
 ### Buttons
 
-- **Shape:** Slightly rounded corners (`rounded-sm`, 4px)
-- **Shell:** Mono font, inline-flex, `transition-colors`, focus ring on `ring` green
-- **Outline (default nav CTA):** `bg-page` + `border-border`, hover `bg-card`
-- **Default:** `bg-grey-100` (`#222222`) + border, hover `bg-grey-150`
-- **Link variant:** Text-only primary teal with underline offset
-- **Terminal content:** Optional `$` prefix, `->` arrow on hover with 200ms translate (respects `motion-safe`)
-- **Accent-bracket variant:** `[ label ]` with teal brackets for special CTAs
+- **Component:** `ui/button.tsx` is the only one
+- **Shape:** `rounded-sm` (4px), JetBrains Mono medium, no `$` prefix or arrow on boxed buttons
+- **Sizes:** 32px / 13px default, 38px / 14px large, 32px square icon. Touch area stays 44px
+- **Primary** (`default`, `white`): pale green fill, dark text
+- **Secondary** (`outline`, `secondary`): hairline border
+- **Lit:** primary fill and secondary border catch a light that follows the cursor (`ui/lit-pointer.tsx`), the same idea as the hero rider. It rests top left on touch and under reduced motion
+- **Link** (`link`): text only, teal
 
-### Chips / Tags
+### Chips
 
-- **Style:** Mono `text-xs`, `rounded-sm`, tinted background per colour token (emerald, indigo, amber, etc.), 1px border matching hue
-- **Format:** Hash-prefixed labels (`#nextjs`, `#ai`)
-- **State:** Static; no toggle/filter animation
+- **Component:** `ui/chip.tsx`
+- **Shape:** full pill, 28px (36px for form choices), mono 13px, no `#`
+- **State:** off is outlined; on is solid near-white. Filters show a count and clear when pressed again; form choices show a tick
+- **Phones:** filter rows scroll sideways
+
+### Tags
+
+- **Style:** mono `text-xs`, `rounded-sm`, soft 14% fill of the tag colour, no border
+- **Format:** `#nextjs`, `#ai`. Never clickable
+- **Exception:** the hero labels are links over images, so they keep a solid fill and outline
+
+### Status
+
+- **Component:** `ui/status.tsx`
+- **Style:** dot plus lowercase word. Green is live, amber is in progress, a hollow ring is archived
 
 ### Cards / Containers
 
@@ -250,7 +263,7 @@ No shadow scale is defined. Interactive depth uses border + background shift onl
 - **Do** write section labels in mono with `//` or shell-style prompts where they add personality.
 - **Do** use GSAP `power3.out` for hero reveals and respect `prefers-reduced-motion` with instant or crossfade fallbacks.
 - **Do** show real project imagery and writing; design frames the work.
-- **Do** use tag pills with hash prefixes and hue-tinted backgrounds from the tag palette.
+- **Do** use tags with hash prefixes and soft hue fills from the tag palette.
 
 ### Don't:
 

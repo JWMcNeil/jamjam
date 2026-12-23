@@ -58,13 +58,18 @@ function normalizeTagColour(colour: Tag['colour'] | LegacyTagColour): Tag['colou
   return legacyTagColourAlias[colour as LegacyTagColour] ?? 'grey'
 }
 
+/** A tag describes, so it gets a soft fill and no outline: only buttons and chips are outlined. */
 export function tagPillClasses(colour: Tag['colour'] | LegacyTagColour, className?: string): string {
   const t = tagPillByColour[normalizeTagColour(colour)]
   return cn(
-    'inline-flex rounded-sm border px-2 py-0.5 font-mono text-xs',
-    t.bg,
+    'inline-flex rounded-sm bg-[color-mix(in_oklab,currentColor_14%,transparent)] px-2 py-0.5 font-mono text-xs',
     t.text,
-    t.border,
     className,
   )
+}
+
+/** The hero labels are links sitting on images, so they keep a solid fill and an outline. */
+export function tagLinkClasses(colour: Tag['colour'] | LegacyTagColour, className?: string): string {
+  const t = tagPillByColour[normalizeTagColour(colour)]
+  return cn('inline-flex rounded-sm border px-2 py-0.5 font-mono text-xs', t.bg, t.text, t.border, className)
 }

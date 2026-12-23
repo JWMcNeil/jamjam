@@ -4,7 +4,7 @@
  * - Field order recommended: select (what it's about), text (name), email, textarea (message).
  * - Selects with five options or fewer show as buttons, so every choice is visible.
  * - Set name + email blocks to width 50% in the CMS for a two-column row.
- * - Submit label e.g. `send message` — shell adds `$` and `->` via TerminalButton.
+ * - Submit label e.g. `send message` — shown as written on the submit Button.
  */
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'

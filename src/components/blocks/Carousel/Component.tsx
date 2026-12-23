@@ -1,5 +1,6 @@
 'use client'
 
+import { Button } from '@/components/ui/button'
 import { cn } from '@/utilities/ui'
 import React, { useEffect, useState } from 'react'
 import RichText from '@/components/RichText'
@@ -93,20 +94,24 @@ export const Carousel: React.FC<Props> = (props) => {
 
           {showNavigation && slides.length > 1 && (
             <>
-              <button
+              <Button
+                size="icon"
+                variant="outline"
                 onClick={prevSlide}
-                className="absolute left-4 top-1/2 -translate-y-1/2 bg-black/50 hover:bg-black/70 text-white p-2 rounded-full transition-colors"
+                className="absolute left-4 top-1/2 -translate-y-1/2"
                 aria-label="Previous slide"
               >
-                <ChevronLeftIcon className="w-6 h-6" />
-              </button>
-              <button
+                <ChevronLeftIcon className="size-4" />
+              </Button>
+              <Button
+                size="icon"
+                variant="outline"
                 onClick={nextSlide}
-                className="absolute right-4 top-1/2 -translate-y-1/2 bg-black/50 hover:bg-black/70 text-white p-2 rounded-full transition-colors"
+                className="absolute right-4 top-1/2 -translate-y-1/2"
                 aria-label="Next slide"
               >
-                <ChevronRightIcon className="w-6 h-6" />
-              </button>
+                <ChevronRightIcon className="size-4" />
+              </Button>
             </>
           )}
         </div>

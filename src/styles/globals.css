@@ -200,6 +200,34 @@
   }
 }
 
+/* Buttons are lit like the hero rider: LitPointer sets --lit-x/--lit-y to the cursor. Without a
+   mouse, or under reduced motion, the highlight rests near the top left.    Left unlayered on purpose: the global `*` border-color rule would otherwise paint over
+   the lit border. */
+.btn-lit-primary {
+  color: oklch(17% 0.01 150);
+  background:
+    radial-gradient(120px circle at var(--lit-x, 30%) var(--lit-y, 0%), white, transparent 70%),
+    oklch(88% 0.035 150);
+}
+
+.btn-lit-secondary {
+  color: var(--color-text-heading);
+  border: 1px solid transparent;
+  background:
+    linear-gradient(var(--btn-fill, var(--color-page)), var(--btn-fill, var(--color-page)))
+      padding-box,
+    radial-gradient(
+        110px circle at var(--lit-x, 30%) var(--lit-y, 0%),
+        oklch(92% 0.09 150),
+        oklch(34% 0 0) 70%
+      )
+      border-box;
+}
+
+.btn-lit-secondary:hover {
+  --btn-fill: var(--color-card);
+}
+
 /* Post article: mobile column order vs desktop two-column — grid-template-areas set via inline --post-* vars ([src/components/templates/PostArticle/index.tsx]) */
 .post-article-layout {
   display: grid;

@@ -6,7 +6,6 @@ import React, { useCallback, useState } from 'react'
 import { useForm, FormProvider } from 'react-hook-form'
 import RichText from '@/components/RichText'
 import { Button } from '@/components/ui/button'
-import { TerminalButton } from '@/components/ui/terminal-button'
 import { cn } from '@/utilities/ui'
 import type { DefaultTypedEditorState } from '@payloadcms/richtext-lexical'
 
@@ -201,9 +200,9 @@ export const FormBlock: React.FC<FormBlockProps> = (props) => {
 
           {isContact ? (
             <div className="mt-8 flex justify-end">
-              <TerminalButton type="submit" showArrow showPrompt variant="inverse" className="cursor-pointer">
+              <Button type="submit">
                 {submitButtonLabel}
-              </TerminalButton>
+              </Button>
             </div>
           ) : (
             <Button form={String(formID)} type="submit" variant="outline" className="w-full sm:w-auto">
