@@ -19,6 +19,7 @@ import { Header } from './components/layout/header/config'
 import { Hearts } from './globals/Hearts/config'
 import { SiteSettings } from './globals/SiteSettings/config'
 import { plugins } from './plugins'
+import { revalidateSitePlugin } from './plugins/revalidateSite'
 import { defaultLexical } from '@/fields/defaultLexical'
 import { getServerSideURL } from './utilities/getURL'
 
@@ -122,9 +123,7 @@ export default buildConfig({
   collections: [Users, Media, Tags, Lab, Posts, Projects, BoardItems, Pages],
   cors: getPayloadCorsOrigins(),
   globals: [Header, Footer, SiteSettings, Hearts],
-  plugins: [
-    ...plugins,
-  ],
+  plugins: [...plugins, revalidateSitePlugin],
   email: getEmailAdapter(),
   secret: process.env.PAYLOAD_SECRET,
   sharp,

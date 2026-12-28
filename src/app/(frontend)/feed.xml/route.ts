@@ -3,6 +3,9 @@ import { getPayload } from 'payload'
 
 import { getServerSideURL } from '@/utilities/getURL'
 
+export const dynamic = 'force-static'
+export const revalidate = 604800
+
 function escapeXml(text: string): string {
   return text
     .replace(/&/g, '&amp;')
@@ -67,7 +70,6 @@ ${items}
   return new Response(xml, {
     headers: {
       'Content-Type': 'application/xml; charset=utf-8',
-      'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=86400',
     },
   })
 }

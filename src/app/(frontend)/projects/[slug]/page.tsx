@@ -25,7 +25,7 @@ import { populateProjectGalleryMuxVideos } from '@/utilities/populateProjectGall
 import { JsonLd } from '@/components/JsonLd'
 import { jsonLdForDoc } from '@/utilities/jsonLd'
 
-export const revalidate = 600
+export const revalidate = 604800
 
 export async function generateStaticParams() {
   const payload = await getPayload({ config: configPromise })

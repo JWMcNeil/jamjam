@@ -16,7 +16,7 @@ import { jsonLdForDoc } from '@/utilities/jsonLd'
 import { LivePreviewListener } from '@/components/LivePreviewListener'
 import { getHeartCount, parseHeartCounts } from '@/lib/hearts'
 
-export const revalidate = 600
+export const revalidate = 604800
 
 export async function generateStaticParams() {
   const payload = await getPayload({ config: configPromise })
