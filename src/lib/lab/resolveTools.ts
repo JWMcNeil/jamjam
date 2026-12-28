@@ -1,5 +1,4 @@
 import configPromise from '@payload-config'
-import { unstable_noStore as noStore } from 'next/cache'
 import { getPayload } from 'payload'
 
 import { labRegistry } from '@/lib/lab/registry'
@@ -24,46 +23,40 @@ function normalizePrimaryTag(primaryTag: unknown): LabPrimaryTag | null {
   }
 }
 
+/** Errors propagate on purpose: Lab pages are static, so a swallowed one would be cached as an empty Lab. */
 async function readLabOverlay(): Promise<LabOverlayEntry[]> {
-  noStore()
-
-  try {
-    const payload = await getPayload({ config: configPromise })
-    const result = await payload.find({
-      collection: 'lab' as never,
-      depth: 1,
-      limit: 200,
-      pagination: false,
-      sort: 'order',
-      where: {
-        _status: {
-          equals: 'published',
-        },
+  const payload = await getPayload({ config: configPromise })
+  const result = await payload.find({
+    collection: 'lab' as never,
+    depth: 1,
+    limit: 200,
+    pagination: false,
+    sort: 'order',
+    where: {
+      _status: {
+        equals: 'published',
       },
-    })
+    },
+  })
 
-    return result.docs.map((rawDoc) => {
-      const doc = rawDoc as Record<string, unknown>
+  return result.docs.map((rawDoc) => {
+    const doc = rawDoc as Record<string, unknown>
 
-      return {
-        toolKey: typeof doc.toolKey === 'string' ? doc.toolKey : '',
-        title: typeof doc.title === 'string' ? doc.title : null,
-        slug: typeof doc.slug === 'string' ? doc.slug : null,
-        description: typeof doc.description === 'string' ? doc.description : null,
-        model: typeof doc.model === 'string' ? doc.model : null,
-        writeUp: (doc.writeUp ?? null) as LabOverlayEntry['writeUp'],
-        blogPostUrl: typeof doc.blogPostUrl === 'string' ? doc.blogPostUrl : null,
-        kind: doc.kind === 'tool' || doc.kind === 'app' || doc.kind === 'ai' ? doc.kind : null,
-        group: doc.group === 'ai' || doc.group === 'apps' || doc.group === 'tools' ? doc.group : null,
-        enabled: typeof doc.enabled === 'boolean' ? doc.enabled : null,
-        order: typeof doc.order === 'number' ? doc.order : null,
-        primaryTag: normalizePrimaryTag(doc.primaryTag),
-      }
-    })
-  } catch {
-    // Gracefully fall back to code defaults if the collection is not ready yet.
-    return []
-  }
+    return {
+      toolKey: typeof doc.toolKey === 'string' ? doc.toolKey : '',
+      title: typeof doc.title === 'string' ? doc.title : null,
+      slug: typeof doc.slug === 'string' ? doc.slug : null,
+      description: typeof doc.description === 'string' ? doc.description : null,
+      model: typeof doc.model === 'string' ? doc.model : null,
+      writeUp: (doc.writeUp ?? null) as LabOverlayEntry['writeUp'],
+      blogPostUrl: typeof doc.blogPostUrl === 'string' ? doc.blogPostUrl : null,
+      kind: doc.kind === 'tool' || doc.kind === 'app' || doc.kind === 'ai' ? doc.kind : null,
+      group: doc.group === 'ai' || doc.group === 'apps' || doc.group === 'tools' ? doc.group : null,
+      enabled: typeof doc.enabled === 'boolean' ? doc.enabled : null,
+      order: typeof doc.order === 'number' ? doc.order : null,
+      primaryTag: normalizePrimaryTag(doc.primaryTag),
+    }
+  })
 }
 
 export async function resolveLabTools(): Promise<LabResolvedTool[]> {

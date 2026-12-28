@@ -15,6 +15,7 @@ import { revalidatePath } from 'next/cache'
  */
 const COLLECTIONS = [
   'board-items',
+  'lab',
   'media',
   'mux-video',
   'pages',

@@ -9,13 +9,13 @@ import { JsonLd } from '@/components/JsonLd'
 import { ResetToolButton } from '@/components/lab/ResetToolButton'
 import { generateMeta } from '@/utilities/generateMeta'
 import { jsonLdForDoc } from '@/utilities/jsonLd'
-import { resolveLabToolBySlug } from '@/lib/lab/resolveTools'
+import { resolveEnabledLabTools, resolveLabToolBySlug } from '@/lib/lab/resolveTools'
 
 type ToolPageProps = {
   params: Promise<{ slug: string }>
 }
 
-export const revalidate = 600
+export const revalidate = 604800
 
 export default async function ToolPage({ params }: ToolPageProps) {
   const { slug } = await params
@@ -107,5 +107,6 @@ const queryLabBySlug = cache(async ({ slug }: { slug: string }) => {
 })
 
 export async function generateStaticParams() {
-  return []
+  const tools = await resolveEnabledLabTools()
+  return tools.map(({ slug }) => ({ slug }))
 }
