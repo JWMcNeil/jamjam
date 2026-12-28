@@ -9,7 +9,7 @@ import { getCachedGlobal } from '@/utilities/getGlobals'
 import type { SiteSetting } from '@/payload-types'
 
 export const dynamic = 'force-static'
-export const revalidate = 600
+export const revalidate = 604800
 
 export default async function GalleryPage() {
   const [items, siteSettings] = await Promise.all([

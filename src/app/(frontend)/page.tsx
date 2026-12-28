@@ -18,7 +18,7 @@ import { populateProjectGalleryMuxVideos } from '@/utilities/populateProjectGall
 import { getPayload } from 'payload'
 import { preload } from 'react-dom'
 
-export const revalidate = 600
+export const revalidate = 604800
 
 export async function generateMetadata(): Promise<Metadata> {
   const siteSettings = (await getCachedGlobal('site-settings', 0)()) as SiteSetting

@@ -7,7 +7,7 @@ import { getPayload } from 'payload'
 import React from 'react'
 
 export const dynamic = 'force-static'
-export const revalidate = 600
+export const revalidate = 604800
 
 export default async function PostsPage() {
   const payload = await getPayload({ config: configPromise })

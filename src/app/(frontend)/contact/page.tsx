@@ -22,7 +22,7 @@ import { pageMeta } from '@/utilities/generateMeta'
 import { getCachedGlobal } from '@/utilities/getGlobals'
 
 export const dynamic = 'force-static'
-export const revalidate = 600
+export const revalidate = 604800
 
 export default async function ContactPage() {
   const getSiteSettings = getCachedGlobal('site-settings', 0)

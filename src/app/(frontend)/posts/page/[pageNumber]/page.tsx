@@ -3,7 +3,7 @@ import type { Metadata } from 'next/types'
 import { redirect } from 'next/navigation'
 import { pageMeta } from '@/utilities/generateMeta'
 
-export const revalidate = 600
+export const revalidate = 604800
 
 /**
  * Post listings live on a single /posts page (see posts/page.tsx).

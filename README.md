@@ -70,7 +70,7 @@ pnpm generate:types      # refresh payload-types.ts
 
 ## Deploying
 
-Vercel's build command is `pnpm run ci`, which runs `payload migrate` and then `pnpm build`. Use `run`: bare `pnpm ci` is a built-in pnpm command that isn't implemented and fails the build. Migrations apply to whatever `DATABASE_URL` the environment has, so commit new migrations (`pnpm migrate:create`) with the code that needs them.
+Vercel's build command is `pnpm run ci`, which runs `payload migrate` and then `pnpm build`. The build reads the database to pre-render pages, and content edits refresh them (`src/plugins/revalidateSite.ts`). Use `run`: bare `pnpm ci` is a built-in pnpm command that isn't implemented and fails the build. Migrations apply to whatever `DATABASE_URL` the environment has, so commit new migrations (`pnpm migrate:create`) with the code that needs them.
 
 ## Using this code
 

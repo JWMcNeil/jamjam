@@ -2,6 +2,8 @@ import { redirect } from 'next/navigation'
 
 import { resolveEnabledLabTools } from '@/lib/lab/resolveTools'
 
+export const revalidate = 604800
+
 export default async function LabIndexPage() {
   const tools = await resolveEnabledLabTools()
 

@@ -11,7 +11,7 @@ import { getPayload } from 'payload'
 import configPromise from '@payload-config'
 import { draftMode } from 'next/headers'
 
-export const revalidate = 600
+export const revalidate = 604800
 
 export async function generateStaticParams() {
   const payload = await getPayload({ config: configPromise })

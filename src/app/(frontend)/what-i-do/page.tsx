@@ -25,7 +25,7 @@ import { getCachedGlobal } from '@/utilities/getGlobals'
 import { pageMeta } from '@/utilities/generateMeta'
 import { getMuxPlayback } from '@/utilities/muxPlayback'
 
-export const revalidate = 600
+export const revalidate = 604800
 
 const queryWhatIDoPage = cache(async (): Promise<Page | null> => {
   const { isEnabled: draft } = await draftMode()
