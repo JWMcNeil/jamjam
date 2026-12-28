@@ -100,7 +100,7 @@ export default async function HomePage() {
             </Button>
           </div>
         </div>
-        <Rider className="hero-intro-rider -mb-8 mt-8 w-[min(66vw,300px)] lg:absolute lg:-right-4 lg:bottom-0 min-[1400px]:-right-10 lg:m-0 lg:h-full lg:w-auto" />
+        <Rider className="hero-intro-rider -mb-8 mt-8 w-[min(66vw,300px)] lg:absolute lg:inset-y-0 lg:-right-4 min-[1400px]:-right-10 lg:mx-0 lg:my-auto lg:h-[85%] lg:w-auto" />
       </section>
 
       <FeaturedWork items={featuredWork} />
