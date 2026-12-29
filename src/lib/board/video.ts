@@ -11,7 +11,20 @@ export function boardVideo(item: Pick<BoardItem, 'kind' | 'video'>): MuxVideo | 
 
 export function boardVideoGifUrl(video: MuxVideo | null): string | null {
   const option = video?.playbackOptions?.find((o) => o?.gifUrl)
-  return option?.gifUrl ?? null
+  return option?.gifUrl ? sharpPreview(option.gifUrl) : null
+}
+
+/**
+ * Mux animated previews are 320px wide unless asked, which looks blurry in a tile. Ask for the
+ * 640px maximum, as WebP to keep the file small. Signed URLs are left alone: their size is in
+ * the token.
+ */
+function sharpPreview(gifUrl: string): string {
+  const url = new URL(gifUrl)
+  if (url.hostname !== 'image.mux.com' || url.searchParams.has('token')) return gifUrl
+  url.pathname = url.pathname.replace(/\.gif$/, '.webp')
+  url.searchParams.set('width', '640')
+  return url.toString()
 }
 
 /** 72 -> "1:12", 8 -> "0:08". */

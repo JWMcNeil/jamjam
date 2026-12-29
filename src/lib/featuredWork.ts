@@ -1,7 +1,8 @@
 import { boardKindHash } from '@/lib/board/labels'
 import { boardCarouselStills, boardCover, isMedia } from '@/lib/board/media'
 import { isPublicBoardKind } from '@/lib/board/query'
-import { boardVideo, boardVideoGifUrl, formatDuration, isMuxVideo } from '@/lib/board/video'
+import { boardVideo, formatDuration, isMuxVideo } from '@/lib/board/video'
+import { getMuxPlayback } from '@/utilities/muxPlayback'
 import type { BoardItem, Media, Project } from '@/payload-types'
 
 export type FeaturedWorkItem = {
@@ -18,8 +19,8 @@ export type FeaturedWorkItem = {
   label: string
   /** Pictures a scrub flips through. A Gallery set has several; everything else has one. */
   frames: Media[]
-  /** Animated preview, played while the item is in the viewer. */
-  gifUrl: string | null
+  /** The clip, streamed muted while the item is in the viewer. */
+  playbackId: string | null
   duration: string | null
   inProgress: boolean
 }
@@ -50,7 +51,7 @@ function fromProject(project: Project): FeaturedWorkItem {
     still,
     label: project.title,
     frames: still ? [still] : [],
-    gifUrl: boardVideoGifUrl(clip),
+    playbackId: getMuxPlayback(clip).playbackId,
     duration: null,
     inProgress: project.lifecycle === 'in-progress',
   }
@@ -70,7 +71,7 @@ function fromGalleryItem(item: BoardItem): FeaturedWorkItem {
     still,
     label: item.title,
     frames: frames.slice(0, MAX_FRAMES),
-    gifUrl: boardVideoGifUrl(video),
+    playbackId: getMuxPlayback(video).playbackId,
     duration: formatDuration(video?.duration),
     inProgress: false,
   }
