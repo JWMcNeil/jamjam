@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 
 import { frameAt, mixFeaturedWork, scrubPosition } from '@/lib/featuredWork'
-import type { BoardItem, Project } from '@/payload-types'
+import { boardVideoGifUrl } from '@/lib/board/video'
+import type { BoardItem, MuxVideo, Project } from '@/payload-types'
 
 const project = (id: number, extra: Partial<Project> = {}) =>
   ({
@@ -34,14 +35,19 @@ describe('mixFeaturedWork', () => {
 
   it('flags in-progress projects and trims the one-line description', () => {
     const [first] = mixFeaturedWork([project(1, { lifecycle: 'in-progress' })], [])
-    expect(first).toMatchObject({ inProgress: true, line: 'Did it.', tag: '#web', gifUrl: null })
+    expect(first).toMatchObject({
+      inProgress: true,
+      line: 'Did it.',
+      tag: '#web',
+      playbackId: null,
+    })
   })
 
-  it('uses the first linked clip as a project’s hover preview', () => {
-    const clip = { id: 9, playbackOptions: [{ gifUrl: 'https://image.mux.com/x/animated.gif' }] }
+  it('uses the first linked clip as a project’s viewer video', () => {
+    const clip = { id: 9, playbackOptions: [{ playbackId: 'x' }] }
     const gallery = [{ slideType: 'media' }, { slideType: 'mux', muxVideo: clip }]
     const [first] = mixFeaturedWork([project(1, { gallery } as unknown as Partial<Project>)], [])
-    expect(first.gifUrl).toBe('https://image.mux.com/x/animated.gif')
+    expect(first.playbackId).toBe('x')
   })
 })
 
@@ -61,5 +67,17 @@ describe('timeline', () => {
     )
     expect(web).toMatchObject({ medium: 'web', frames: [shot(1)] })
     expect(set).toMatchObject({ medium: 'still', frames: [shot(2), shot(3)] })
+  })
+})
+
+describe('boardVideoGifUrl', () => {
+  const video = (gifUrl: string) => ({ playbackOptions: [{ gifUrl }] }) as unknown as MuxVideo
+
+  it('asks Mux for its largest preview, unless the URL is signed', () => {
+    expect(boardVideoGifUrl(video('https://image.mux.com/x/animated.gif?time=2'))).toBe(
+      'https://image.mux.com/x/animated.webp?time=2&width=640',
+    )
+    const signed = 'https://image.mux.com/x/animated.gif?token=t'
+    expect(boardVideoGifUrl(video(signed))).toBe(signed)
   })
 })

@@ -1,11 +1,14 @@
 'use client'
 
+import dynamic from 'next/dynamic'
 import Link from 'next/link'
 import React, { useEffect, useRef, useState } from 'react'
 
 import { ImageMedia } from '@/components/Media/ImageMedia'
 import { frameAt, scrubPosition, type FeaturedWorkItem } from '@/lib/featuredWork'
 import { cn } from '@/utilities/ui'
+
+const MuxPlayer = dynamic(() => import('@mux/mux-player-react'), { ssr: false })
 
 /** Length the timecode counts to across the whole track. */
 const TIMELINE_SECONDS = 40
@@ -87,13 +90,23 @@ export function EditTimeline({ items }: { items: FeaturedWorkItem[] }) {
             </div>
           ))
         })}
-        {current.gifUrl && !reducedMotion ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={current.gifUrl}
-            alt=""
+        {current.playbackId && !reducedMotion ? (
+          <MuxPlayer
+            key={current.playbackId}
+            playbackId={current.playbackId}
+            streamType="on-demand"
+            autoPlay="muted"
+            muted
+            loop
+            playsInline
+            // Start sharp: a short clip is over before adaptive streaming would step up.
+            minResolution="720p"
+            renditionOrder="desc"
+            disableCookies
+            title={current.title}
             aria-hidden
-            className="absolute inset-0 h-full w-full object-cover"
+            className="pointer-events-none absolute inset-0 h-full w-full"
+            style={{ '--controls': 'none', '--media-object-fit': 'cover' }}
           />
         ) : null}
         <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/65 to-transparent px-4 pb-4 pt-20 md:px-6 md:pb-5">
